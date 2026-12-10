@@ -1,0 +1,2720 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Шахматы онлайн бесплатно — Chessis | Играть в шахматы с компьютером, ботами и друзьями</title>
+<meta name="description" content="Бесплатные шахматы онлайн: играть против компьютера, ботов с рейтингом Elo, онлайн с часами, тренер дебютов, задачи «мат в 1». Без регистрации, работает на телефоне.">
+<meta name="keywords" content="шахматы, шахматы онлайн, играть в шахматы, бесплатные шахматы, шахматы с компьютером, шахматы онлайн бесплатно, chess, chessis, дебюты, мат в 1, шахматы на телефоне">
+<meta name="author" content="Chessis">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="googlebot" content="index, follow">
+<meta name="yandex" content="index, follow">
+<link rel="canonical" href="https://chessis.app/">
+<meta name="theme-color" content="#81b64c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10171e" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chessis — Шахматы">
+<meta name="application-name" content="Chessis">
+<meta name="format-detection" content="telephone=no">
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Chessis">
+<meta property="og:title" content="Шахматы онлайн бесплатно — Chessis">
+<meta property="og:description" content="Играйте в шахматы бесплатно: компьютер, боты Elo, онлайн с часами, дебюты и головоломки. Без регистрации.">
+<meta property="og:url" content="https://chessis.app/">
+<meta property="og:image" content="https://chessis.app/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Шахматы онлайн бесплатно — Chessis">
+<meta name="twitter:description" content="Играйте в шахматы бесплатно: компьютер, боты, онлайн, дебюты. Без регистрации.">
+<!-- Structured data for Google -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Chessis",
+  "alternateName": ["Шахматы Chessis", "Chessis шахматы онлайн"],
+  "url": "https://chessis.app/",
+  "description": "Бесплатные шахматы онлайн: игра против компьютера и ботов, онлайн-партии с часами и рейтингом Elo, тренер дебютов, задачи мат в 1.",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Chess",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": ["ru", "en"],
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "RUB"
+  },
+  "featureList": [
+    "Игра против компьютера",
+    "Боты с рейтингом Elo",
+    "Онлайн с часами",
+    "Тренер дебютов",
+    "Задачи мат в 1",
+    "Игра вдвоём на одном устройстве"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [{
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Шахматы онлайн",
+    "item": "https://chessis.app/"
+  }]
+}
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Space+Grotesk:wght@600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+</style>
+<style>
+/* Layout: mode menu, then a board on the left and a control panel on the right; one column on phones. */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --fg:#17212b; --muted:#5d6b78; --line:#d5dce3;
+  --sq-light:#eeeed2; --sq-dark:#769656; --accent:#81b64c; --accent-fg:#ffffff;
+  --sel:#f2c14e; --hint:#7cc4a4; --bad:#c2412d; --good:#1f8a4c;
+  --piece-w:#fdfdfb; --piece-b:#15202b; --piece-edge:#15202b;
+  --font-display:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10171e; --panel:#18222c; --fg:#e8eef3; --muted:#93a2b0; --line:#2b3947;
+  --sq-light:#baca44; --sq-dark:#4a6b2f; --accent:#81b64c; --accent-fg:#0b1a05;
+  --sel:#e0ae35; --hint:#5fae8d; --bad:#e2705c; --good:#4cc07f;
+  --piece-w:#fdfdfb; --piece-b:#0e151c; --piece-edge:#0e151c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10171e; --panel:#18222c; --fg:#e8eef3; --muted:#93a2b0; --line:#2b3947;
+  --sq-light:#baca44; --sq-dark:#4a6b2f; --accent:#81b64c; --accent-fg:#0b1a05;
+  --sel:#e0ae35; --hint:#5fae8d; --bad:#e2705c; --good:#4cc07f;
+  --piece-w:#fdfdfb; --piece-b:#0e151c; --piece-edge:#0e151c; color-scheme:dark}
+*{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.5;
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  min-height:100%;min-height:100dvh;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+body.play-mode{padding:8px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px));min-height:100%;min-height:100dvh;overflow-x:hidden}
+/* Real browser fullscreen */
+:fullscreen body, body:fullscreen, #play:fullscreen{padding:0;margin:0;background:var(--bg)}
+#play:fullscreen{display:flex;flex-direction:column;min-height:100%;padding:8px;box-sizing:border-box}
+#play:fullscreen .main{flex:1;min-height:0}
+#play:fullscreen .board-box{max-width:min(100%,calc(100dvh - 120px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+body.play-mode .wrap{max-width:none;width:100%;gap:8px;min-height:calc(100dvh - 16px)}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+body.play-mode header{display:none}
+body.play-mode .score{display:none}
+h1{font-family:var(--font-display);font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.score{display:flex;gap:16px;font-variant-numeric:tabular-nums;flex-wrap:wrap;justify-content:flex-end}
+.score div{display:flex;flex-direction:column;align-items:flex-end}
+.score b{font-family:var(--font-mono);font-size:1.35rem;font-weight:500}
+.score span{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* menu - Chess.com inspired clean layout */
+.menu{flex-direction:column;gap:12px;max-width:420px;width:100%;margin:8px auto 0}
+.menu:not([hidden]){display:flex}
+@media (min-width:720px){.menu{max-width:560px;gap:12px}}
+.card{font:inherit;text-align:left;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;min-width:0;transition:border-color .15s ease,box-shadow .15s ease,transform .12s ease;box-shadow:0 1px 3px rgba(0,0,0,.04);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.card:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(129,182,76,.18);transform:translateY(-1px)}
+.card:active{transform:translateY(0)}
+.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card .g{font-size:2.2rem;line-height:1;color:var(--accent);flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:rgba(129,182,76,.12);border-radius:12px;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Apple Symbols",sans-serif}
+.card .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.card h2{font-family:var(--font-display);font-size:1.15rem;margin:0;letter-spacing:-.01em;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:.875rem;line-height:1.35}
+.card .meta{font-family:var(--font-mono);font-size:.75rem;color:var(--accent);font-weight:500;margin-top:4px}
+
+/* play */
+.play-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex:none;position:relative;z-index:2}
+.back{font:inherit;font-weight:600;background:none;border:0;color:var(--accent);cursor:pointer;padding:6px 0}
+.back:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#fsBtn{opacity:.85}
+#fsBtn:hover{opacity:1}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:1fr;gap:16px}}
+body.play-mode .main{flex:1;min-height:0;align-items:start}
+.board-box{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:560px;width:100%;position:relative;z-index:1}
+body.play-mode .board-box{max-width:min(640px,100%);margin:0 auto}
+@media (min-width:861px){body.play-mode .board-box{max-width:min(680px,calc(100dvh - 90px))}}
+body.play-mode #play:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+#play[hidden]{display:none!important}
+body.play-mode .panel{position:relative;z-index:1;min-width:0;width:100%}
+.lbl{display:flex;align-items:center;gap:10px;font-weight:600;min-height:24px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--fg);flex:none}
+.dot.w{background:var(--piece-w)} .dot.b{background:var(--piece-b)}
+.lbl.act .dot{box-shadow:0 0 0 3px var(--accent)}
+.board-wrap{position:relative;width:100%;aspect-ratio:1/1;max-width:100%;isolation:isolate}
+.board{container-type:inline-size;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;height:100%;border-radius:4px;overflow:hidden;box-shadow:0 0 0 2px var(--line)}
+.sq{position:relative;border:0;padding:0;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;
+  background:var(--sq-light);color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sq.dk{background:var(--sq-dark)}
+.sq:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;z-index:2}
+.sq .p{pointer-events:none;display:block;width:86%;height:86%;object-fit:contain}
+.sq .p svg{width:100%;height:100%;display:block}
+.sq.sel{background:var(--sel)}
+.sq.hint{box-shadow:inset 0 0 0 4px var(--hint)}
+.sq.last::after{content:"";position:absolute;inset:0;background:var(--sel);opacity:.4;pointer-events:none}
+.sq.mated{background:var(--bad);animation:matePulse .9s ease-out 1}
+.mate-badge{position:absolute;top:3%;right:3%;z-index:4;width:38%;aspect-ratio:1/1;border-radius:50%;background:#c2412d;color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:clamp(11px,3.6cqw,26px);line-height:1;pointer-events:none;animation:badgePop .55s cubic-bezier(.2,1.6,.4,1) both}
+.sq.mated .p{animation:kingFall .6s ease-out .1s both;transform-origin:50% 90%}
+/* Draw / stalemate — same style as mate, neutral colors */
+.sq.drawn{background:#5b7c99;animation:drawPulse .9s ease-out 1}
+.sq.stale{background:#6b7280;animation:drawPulse .9s ease-out 1}
+.draw-badge{position:absolute;top:3%;right:3%;z-index:4;width:38%;aspect-ratio:1/1;border-radius:50%;background:#4a6d8c;color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:clamp(10px,3.2cqw,20px);line-height:1;pointer-events:none;animation:badgePop .55s cubic-bezier(.2,1.6,.4,1) both}
+.draw-badge.stale{background:#5a6270}
+.sq.drawn .p,.sq.stale .p{animation:kingNod .65s ease-out .1s both;transform-origin:50% 90%}
+@keyframes badgePop{0%{transform:scale(0) rotate(-40deg);opacity:0}60%{transform:scale(1.35) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes matePulse{0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,.9)}40%{box-shadow:inset 0 0 0 6px rgba(255,255,255,.8)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
+@keyframes drawPulse{0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,.9)}40%{box-shadow:inset 0 0 0 6px rgba(200,220,255,.85)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
+@keyframes kingFall{0%{transform:rotate(0)}35%{transform:rotate(-14deg)}100%{transform:rotate(0)}}
+@keyframes kingNod{0%{transform:rotate(0)}30%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.sq.mated,.mate-badge,.sq.mated .p,.sq.drawn,.sq.stale,.draw-badge,.sq.drawn .p,.sq.stale .p{animation:none}}
+.sq.check{box-shadow:inset 0 0 0 4px var(--bad)}
+.sq.target::before{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(15,25,35,.35);pointer-events:none}
+.sq.target.cap::before{width:86%;height:86%;background:none;border:4px solid rgba(15,25,35,.35)}
+.coord{position:absolute;font-family:var(--font-mono);font-size:10px;line-height:1;pointer-events:none;color:var(--fg);opacity:.8}
+.coord.f{right:3px;bottom:2px} .coord.r{left:3px;top:2px}
+.sq.dk .coord{color:var(--piece-w)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+.promo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.promo div{display:flex;gap:8px}
+.promo button.pc{width:56px;height:56px;border-radius:8px;border:1px solid var(--line);background:var(--sq-light);cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center}
+.promo button.pc svg{width:100%;height:100%;display:block}
+.promo button.pc:focus-visible{outline:3px solid var(--accent)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;flex-direction:column;gap:16px;min-width:0}
+.panel:not([hidden]){display:flex}
+[hidden]{display:none!important}
+body.play-mode .panel{padding:14px;gap:10px;max-height:none;overflow:visible}
+@media (min-width:861px){
+  body.play-mode .panel{max-height:calc(100dvh - 70px);overflow-y:auto}
+}
+.panel h2{font-family:var(--font-display);font-size:1.15rem;margin:0}
+.eyebrow{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.msg{min-height:2.8em;margin:0;padding:10px 12px;border-radius:6px;background:var(--bg);border-left:4px solid var(--line);word-break:break-word}
+.msg.good{border-left-color:var(--good)} .msg.bad{border-left-color:var(--bad)}
+.btns{display:flex;flex-direction:column;gap:8px}
+button.b{font:inherit;font-weight:600;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;width:100%;text-align:left}
+button.b:hover{border-color:var(--accent)}
+button.b:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.b.main-btn{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);text-align:center}
+button.b:disabled{opacity:.45;cursor:default}
+
+/* Accordion sections */
+.acc{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.acc + .acc{margin-top:8px}
+.acc-head{width:100%;font:inherit;font-weight:600;text-align:left;padding:12px 14px;border:0;background:transparent;color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.acc-head::after{content:"▸";font-size:.85rem;color:var(--muted);transition:transform .15s ease}
+.acc-head[aria-expanded="true"]::after{transform:rotate(90deg)}
+.acc-head:hover{background:rgba(129,182,76,.08)}
+.acc-head:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.acc-body{padding:4px 12px 12px;border-top:1px solid var(--line)}
+.acc-body .btns{margin-top:4px}
+.acc-body .seg{margin-top:4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;flex:1;min-width:0;text-align:center}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.seg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px}
+.list button{font-family:var(--font-mono);padding:8px 0;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.list button.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.list button.s3{background:var(--good);color:#fff;border-color:var(--good)}
+.list button.s2{background:var(--hint);color:#06232a;border-color:var(--hint)}
+.list button.s0{background:var(--line)}
+.list button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rules{color:var(--muted);font-size:.875rem;margin:0}
+.moves{font-family:var(--font-mono);font-size:.875rem;max-height:200px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:2.2em 1fr 1fr;gap:2px 8px;margin-top:8px;font-variant-numeric:tabular-nums;align-content:start;min-height:60px}
+.moves .n{color:var(--muted)}
+.moves .cur{font-weight:600;color:var(--accent)}
+.moves .none{grid-column:1/-1;color:var(--muted);font-family:var(--font-body)}
+.open-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;max-height:340px;overflow-y:auto}
+.open-list button{flex:none;font:inherit;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.open-list button:hover{border-color:var(--accent)}
+.open-list button.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.open-list button strong{font-family:var(--font-display);font-size:1rem}
+.open-list button span{font-size:.8rem;color:var(--muted)}
+#botChat .msg{border-left-color:var(--accent);font-size:.95rem}
+
+/* ========== Mobile adaptive ========== */
+@media (max-width:860px){
+  body{padding-block:16px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  body.play-mode{padding:6px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .wrap{gap:14px}
+  body.play-mode .wrap{gap:6px;min-height:auto}
+  header{align-items:flex-start;gap:8px}
+  h1{font-size:clamp(1.4rem,6vw,1.8rem)}
+  .score{gap:14px}
+  .score b{font-size:1.25rem}
+
+  /* Menu */
+  .menu{max-width:100%;gap:10px;margin-top:4px}
+  .card{padding:14px 16px;gap:14px;border-radius:12px}
+  .card .g{width:44px;height:44px;font-size:1.9rem;border-radius:10px}
+  .card h2{font-size:1.05rem}
+  .card p{font-size:.82rem}
+
+  /* Play layout: board first, panel below */
+  .main{grid-template-columns:1fr;gap:12px}
+  body.play-mode .main{align-items:stretch}
+  .board-box{max-width:100%;margin:0 auto}
+  body.play-mode .board-box{max-width:min(100%,calc(100dvw - 12px))}
+  .board-wrap{max-width:100%}
+  .lbl{min-height:22px;font-size:.9rem}
+  .play-bar{padding:2px 0 4px;gap:8px}
+  .back{padding:8px 4px;font-size:.95rem;min-height:40px}
+
+  /* Side panel full width under board */
+  body.play-mode .panel{
+    max-height:none;
+    overflow:visible;
+    padding:12px;
+    gap:10px;
+    border-radius:12px;
+  }
+  .panel h2{font-size:1.05rem}
+  .msg{min-height:auto;font-size:.9rem;padding:8px 10px}
+  .acc-head{padding:12px 14px;min-height:44px;font-size:.95rem}
+  .acc-body{padding:6px 10px 12px}
+  button.b{padding:12px 14px;min-height:44px;font-size:.95rem;border-radius:10px}
+  .seg button{padding:10px 8px;min-height:42px;font-size:.9rem}
+  .moves{max-height:140px;min-height:48px;font-size:.8rem}
+  .open-list{max-height:220px}
+  .open-list button{padding:12px 14px;min-height:48px}
+  .list button{min-height:40px;padding:10px 0}
+  .promo{padding:8px}
+  .promo button.pc{width:52px;height:52px}
+      .rules{font-size:.8rem}
+}
+
+@media (max-width:480px){
+  body{padding-block:12px;font-size:15px}
+  body.play-mode{padding:4px;padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .card{padding:12px 14px;gap:12px}
+  .card .g{width:40px;height:40px;font-size:1.7rem}
+  .card h2{font-size:1rem}
+  .card p{font-size:.78rem;line-height:1.3}
+  .card .meta{font-size:.7rem}
+  body.play-mode .board-box{max-width:100%}
+  .lbl{font-size:.8rem;gap:6px}
+  .dot{width:12px;height:12px}
+  .coord{font-size:9px}
+  .acc + .acc{margin-top:6px}
+  .acc-head{padding:11px 12px}
+  button.b{padding:11px 12px}
+  .seg{gap:5px}
+  .seg button{padding:9px 6px;font-size:.85rem}
+  .moves{max-height:120px;grid-template-columns:1.8em 1fr 1fr;gap:2px 6px}
+  #fsBtn{font-size:.85rem}
+}
+
+/* Touch-friendly: remove hover stickiness on coarse pointers */
+@media (hover:none) and (pointer:coarse){
+  .card:hover{transform:none;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .card:active{transform:scale(.98);border-color:var(--accent)}
+  button.b:hover{border-color:var(--line)}
+  button.b:active{border-color:var(--accent)}
+  .acc-head:hover{background:transparent}
+  .acc-head:active{background:rgba(129,182,76,.1)}
+  .sq:focus-visible{outline:none}
+}
+
+/* Landscape phones: board and panel side by side if enough height */
+@media (max-height:500px) and (orientation:landscape){
+  body.play-mode{padding:4px}
+  body.play-mode .main{grid-template-columns:minmax(0,1fr) minmax(200px,34%);gap:8px;align-items:start}
+  body.play-mode .board-box{max-width:min(100%,calc(100dvh - 48px))}
+  body.play-mode .panel{max-height:calc(100dvh - 40px);overflow-y:auto;padding:8px;gap:6px}
+  .play-bar{padding:0}
+  .lbl{min-height:18px;font-size:.75rem}
+  .acc-head{padding:8px 10px;min-height:36px;font-size:.85rem}
+  button.b{padding:8px 10px;min-height:36px;font-size:.85rem}
+  .moves{max-height:80px;min-height:40px}
+}
+
+/* Online + clocks */
+.clocks{display:flex;gap:10px;margin:6px 0;flex-wrap:wrap}
+.clock{flex:1;min-width:110px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--font-mono);font-size:1.35rem;font-weight:500;text-align:center;transition:border-color .15s,box-shadow .15s}
+.clock.act{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);background:rgba(129,182,76,.08)}
+.clock.low{color:var(--bad);animation:pulseLow 1s ease-in-out infinite}
+@keyframes pulseLow{50%{opacity:.7}}
+.clock .clk-name{display:block;font-size:.7rem;font-family:var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.online-lobby{display:flex;flex-direction:column;gap:12px}
+.online-lobby .code-box{font-family:var(--font-mono);font-size:1.6rem;letter-spacing:.12em;text-align:center;padding:14px;background:var(--bg);border:2px dashed var(--accent);border-radius:12px;user-select:all}
+.time-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.time-grid button{font:inherit;padding:10px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;text-align:center}
+.time-grid button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.time-grid button small{display:block;font-size:.7rem;opacity:.85;margin-top:2px}
+.online-status{font-size:.9rem;color:var(--muted);padding:8px 0}
+.online-status.ok{color:var(--good)}
+.online-status.err{color:var(--bad)}
+.chat-box{max-height:120px;overflow-y:auto;background:var(--bg);border-radius:8px;padding:8px;font-size:.85rem;margin-top:6px}
+.chat-box div{margin:2px 0}
+.chat-input{display:flex;gap:6px;margin-top:6px}
+.chat-input input{flex:1;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.chat-input button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--accent);color:var(--accent-fg);cursor:pointer}
+#onlineUI .msg{min-height:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Chessis — шахматы онлайн</h1>
+      <p class="sub" id="sub">Выберите режим</p>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="elo">1000</b><span>Рейтинг Elo</span></div>
+      <div><b id="pts">0</b><span>очки задач</span></div>
+      <div><b id="streak">0</b><span>серия</span></div>
+    </div>
+  </header>
+
+  <section id="menu" class="menu" aria-label="Режимы">
+    <button class="card" data-mode="computer">
+      <span class="g" aria-hidden="true">♞</span>
+      <span class="body">
+        <h2>Играть</h2>
+        <p>Против компьютера</p>
+        <span class="meta" id="m-comp"></span>
+      </span>
+    </button>
+    <button class="card" data-mode="bots">
+      <span class="g" aria-hidden="true">🤖</span>
+      <span class="body">
+        <h2>Боты</h2>
+        <p>Игра с ботами · рейтинг Elo</p>
+        <span class="meta" id="m-bots">Выберите соперника</span>
+      </span>
+    </button>
+    <button class="card" data-mode="openings">
+      <span class="g" aria-hidden="true">📖</span>
+      <span class="body">
+        <h2>Тренер дебютов</h2>
+        <p>Изучайте начала партий</p>
+        <span class="meta" id="m-open"></span>
+      </span>
+    </button>
+    <button class="card" data-mode="two-players">
+      <span class="g" aria-hidden="true">♜</span>
+      <span class="body">
+        <h2>Вдвоём</h2>
+        <p>На одном устройстве</p>
+        <span class="meta" id="m-two"></span>
+      </span>
+    </button>
+    <button class="card" data-mode="online">
+      <span class="g" aria-hidden="true">🌐</span>
+      <span class="body">
+        <h2>Онлайн</h2>
+        <p>Игра с другом · рейтинг · часы</p>
+        <span class="meta" id="m-online">Создать или войти в комнату</span>
+      </span>
+    </button>
+    <button class="card" data-mode="mate-1">
+      <span class="g" aria-hidden="true">♚</span>
+      <span class="body">
+        <h2>Мат в 1</h2>
+        <p>Головоломки</p>
+        <span class="meta" id="m-mate"></span>
+      </span>
+    </button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="play-bar">
+      <button class="back" id="backBtn">← В меню</button>
+      <button class="back" id="fsBtn" title="На весь экран">⛶ На весь экран</button>
+    </div>
+    <div class="main">
+      <div class="board-box" id="boxEl">
+        <div class="lbl" id="topLbl"><span class="dot" id="topDot"></span><span id="topTxt"></span></div>
+        <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="Шахматная доска"></div>
+        <div class="promo" id="promo" hidden>
+          <div id="promoBtns"></div>
+        </div>
+        </div>
+        <div class="lbl" id="botLbl"><span class="dot" id="botDot"></span><span id="botTxt"></span></div>
+      </div>
+
+      <aside class="panel" id="mateUI">
+        <div><span class="eyebrow" id="theme"></span><h2 id="pname"></h2></div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <div class="btns">
+          <button class="b" id="hintBtn">Подсказка</button>
+          <button class="b" id="showBtn">Показать мат</button>
+          <button class="b main-btn" id="nextBtn" disabled>Дальше</button>
+        </div>
+        <div><span class="eyebrow">Задачи</span><div class="list" id="list"></div></div>
+        <p class="rules">Без подсказки 3 очка, с подсказкой 2, если показали мат, 0. Выберите фигуру, затем клетку.</p>
+      </aside>
+
+      <aside class="panel" id="gameUI" hidden>
+        <div><span class="eyebrow" id="gmode"></span><h2 id="gstatusTitle">Партия</h2></div>
+        <p class="msg" id="gmsg" aria-live="polite"></p>
+
+        <div id="botChat" hidden>
+          <span class="eyebrow" id="botChatName">Бот говорит</span>
+          <p class="msg" id="botMsg" aria-live="polite">Давай сыграем!</p>
+        </div>
+        <div id="botSelect" hidden>
+          <span class="eyebrow">Выбор бота</span>
+          <div class="open-list" id="botList"></div>
+        </div>
+
+        <div class="acc">
+          <button type="button" class="acc-head" data-acc="game" aria-expanded="true">Партия</button>
+          <div class="acc-body" id="acc-game">
+            <div class="btns">
+              <button class="b main-btn" id="newBtn">Новая партия</button>
+              <button class="b" id="undoBtn">Отменить ход</button>
+              <button class="b" id="flipBtn">Перевернуть доску</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc">
+          <button type="button" class="acc-head" data-acc="end" aria-expanded="false">Завершение</button>
+          <div class="acc-body" id="acc-end" hidden>
+            <div class="btns">
+              <button class="b" id="resignBtn">Сдаться</button>
+              <button class="b" id="drawBtn">Ничья</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc" id="cfgSideWrap">
+          <button type="button" class="acc-head" data-acc="side" aria-expanded="false">Цвет фигуры</button>
+          <div class="acc-body" id="acc-side" hidden>
+            <div id="cfgSide">
+              <div class="seg" id="segSide">
+                <button data-v="w" aria-pressed="true">Белые</button>
+                <button data-v="b" aria-pressed="false">Чёрные</button>
+                <button data-v="r" aria-pressed="false">Случайно</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc" id="cfgLevelWrap">
+          <button type="button" class="acc-head" data-acc="level" aria-expanded="false">Сложность</button>
+          <div class="acc-body" id="acc-level" hidden>
+            <div id="cfgLevel">
+              <div class="seg" id="segLevel">
+                <button data-v="1" aria-pressed="false">Лёгкий</button>
+                <button data-v="2" aria-pressed="true">Средний</button>
+                <button data-v="3" aria-pressed="false">Сильный</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc">
+          <button type="button" class="acc-head" data-acc="moves" aria-expanded="true">Ходы</button>
+          <div class="acc-body" id="acc-moves">
+            <div class="moves" id="moves"></div>
+          </div>
+        </div>
+      </aside>
+
+      <aside class="panel" id="openUI" hidden>
+        <div><span class="eyebrow">Тренер дебютов</span><h2 id="openTitle">Выберите дебют</h2></div>
+        <p class="msg" id="openMsg" aria-live="polite">Изучайте главные линии популярных начал. Ходите по дебюту — тренер подскажет.</p>
+        <div class="btns" id="openBtns" hidden>
+          <button class="b" id="openHintBtn">Подсказка</button>
+          <button class="b" id="openShowBtn">Показать ход</button>
+          <button class="b main-btn" id="openResetBtn">Сначала</button>
+          <button class="b" id="openBackBtn">← Все дебюты</button>
+        </div>
+        <div id="varBox" hidden>
+          <span class="eyebrow">Варианты и ловушки</span>
+          <div class="open-list" id="varList"></div>
+        </div>
+        <div id="openList" class="open-list"></div>
+        <p class="rules" id="openRules">Выберите дебют из списка, затем делайте ходы на доске. После выбора появятся варианты продолжения, ловушки и идеи.</p>
+      </aside>
+
+      <aside class="panel" id="onlineUI" hidden>
+        <div><span class="eyebrow">Онлайн</span><h2 id="onlineTitle">Комната</h2></div>
+        <p class="msg" id="onlineMsg" aria-live="polite">Найдите соперника, создайте комнату или войдите по коду.</p>
+        <div class="online-status" id="onlineStatus"></div>
+
+        <div id="onlineLobby" class="online-lobby">
+          <div>
+            <span class="eyebrow">Контроль времени</span>
+            <div class="time-grid" id="timeGrid">
+              <button data-base="60" data-inc="0" aria-pressed="false">1+0<small>Bullet</small></button>
+              <button data-base="120" data-inc="1" aria-pressed="false">2+1<small>Bullet</small></button>
+              <button data-base="180" data-inc="0" aria-pressed="true">3+0<small>Blitz</small></button>
+              <button data-base="180" data-inc="2" aria-pressed="false">3+2<small>Blitz</small></button>
+              <button data-base="300" data-inc="0" aria-pressed="false">5+0<small>Blitz</small></button>
+              <button data-base="300" data-inc="3" aria-pressed="false">5+3<small>Blitz</small></button>
+              <button data-base="600" data-inc="0" aria-pressed="false">10+0<small>Rapid</small></button>
+              <button data-base="600" data-inc="5" aria-pressed="false">10+5<small>Rapid</small></button>
+              <button data-base="900" data-inc="10" aria-pressed="false">15+10<small>Rapid</small></button>
+              <button data-base="1800" data-inc="0" aria-pressed="false">30+0<small>Classical</small></button>
+            </div>
+          </div>
+          <div class="btns">
+            <button class="b main-btn" id="findMatchBtn">🔍 Найти соперника</button>
+            <button class="b" id="cancelSearchBtn" hidden>Отменить поиск</button>
+            <button class="b" id="createRoomBtn">Создать комнату по коду</button>
+          </div>
+          <div id="searchPanel" hidden>
+            <div class="code-box" id="searchAnim" style="border-style:solid;font-size:1rem;letter-spacing:normal">Ищем соперника с тем же контролем…</div>
+            <p class="rules" id="searchInfo">В очереди: поиск по выбранному времени и близкому рейтингу Elo.</p>
+          </div>
+          <div>
+            <span class="eyebrow">Или войти по коду друга</span>
+            <div class="chat-input" style="margin-top:6px">
+              <input id="joinCodeInput" type="text" maxlength="12" placeholder="Код комнаты" autocomplete="off" spellcheck="false">
+              <button id="joinRoomBtn" type="button">Войти</button>
+            </div>
+          </div>
+          <p class="rules">«Найти соперника» — автоматический подбор среди тех, кто сейчас тоже ищет игру с тем же контролем времени. Либо создайте комнату и передайте код другу.</p>
+        </div>
+
+        <div id="onlinePlay" hidden>
+          <div class="clocks" id="clocks">
+            <div class="clock" id="clockTop"><span class="clk-name" id="clkTopName">Соперник</span><span id="clkTopTime">--:--</span></div>
+            <div class="clock" id="clockBot"><span class="clk-name" id="clkBotName">Вы</span><span id="clkBotTime">--:--</span></div>
+          </div>
+          <p class="msg" id="onlineGameMsg" aria-live="polite"></p>
+          <div class="btns">
+            <button class="b" id="onlineResignBtn">Сдаться</button>
+            <button class="b" id="onlineDrawBtn">Предложить ничью</button>
+            <button class="b" id="onlineCopyCodeBtn">Скопировать код</button>
+            <button class="b" id="onlineLeaveBtn">Выйти из комнаты</button>
+          </div>
+          <div>
+            <span class="eyebrow">Чат</span>
+            <div class="chat-box" id="chatBox"></div>
+            <div class="chat-input">
+              <input id="chatInput" type="text" maxlength="120" placeholder="Сообщение…" autocomplete="off">
+              <button id="chatSendBtn" type="button">→</button>
+            </div>
+          </div>
+          <div class="acc" style="margin-top:10px">
+            <button type="button" class="acc-head" data-acc="omoves" aria-expanded="true">Ходы</button>
+            <div class="acc-body" id="acc-omoves">
+              <div class="moves" id="onlineMoves"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+/* Chessis pieces: flat, symmetric about the vertical axis (x = 22.5), one shared base slab and outline weight */
+function pieceSVG(type, color){
+  var W = color === "w";
+  var fill = W ? "#fbfbf8" : "#4a4846";
+  var line = W ? "#2a2927" : "#121110";
+  var tone = W ? "#c9c6bd" : "#8d8a85";
+  var sw = 1.5;
+  function slab(w, y){var x=22.5-w/2;return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="4.5" rx="2"/>'}
+  function detail(d){return '<path d="'+d+'" fill="none" stroke="'+tone+'" stroke-width="1.2" stroke-linecap="round"/>'}
+  var p = {
+    p: '<circle cx="22.5" cy="13.5" r="5"/><path d="M15.5 33C16 27.5 19 25 20 21.5H25C26 25 29 27.5 29.5 33Z"/><rect x="16.5" y="19" width="12" height="3.6" rx="1.8"/>'+slab(20,33)+detail('M19 30.5H26'),
+    r: '<path d="M14.5 15H30.5L29 19V29.5L32 34.5H13L16 29.5V19Z"/><path d="M12.5 15V7.5H16.5V10H19.5V7.5H25.5V10H28.5V7.5H32.5V15Z"/>'+slab(25,34.5)+detail('M17 24H28'),
+    n: '<path d="M14 34.5C14 27 18 25 21 21.5C19 21 17 22 15.5 23.5L11 24.2L10.5 21.5C10.5 18 14 13.5 17.5 11.5L18 7.2L21.5 9.8C27.5 9.5 33.5 14.5 33.5 24C33.5 28 32 31.5 31.5 34.5Z"/>'+slab(25,34.5)+'<circle cx="17.6" cy="15.6" r="1.2" fill="'+line+'" stroke="none"/><circle cx="12.6" cy="21.4" r=".8" fill="'+line+'" stroke="none"/>'+detail('M23 11.5C27.5 12.5 30.5 17 30.8 24'),
+    b: '<circle cx="22.5" cy="7.6" r="2.4"/><path d="M22.5 10.5C28.3 14 29.8 19 27.8 23C26.8 25 25.7 26 25.7 27H19.3C19.3 26 18.2 25 17.2 23C15.2 19 16.7 14 22.5 10.5Z"/><rect x="16.5" y="26.5" width="12" height="3.4" rx="1.7"/><path d="M18 29.9H27L28.5 34.5H16.5Z"/>'+slab(25,34.5)+detail('M22.5 13.5V19M20 16.2H25'),
+    q: '<path d="M11.5 15L15.5 31H29.5L33.5 15L28.5 21L27.5 12.5L24.5 20L22.5 11L20.5 20L17.5 12.5L16.5 21Z"/><circle cx="11.5" cy="12.6" r="2.1"/><circle cx="17.5" cy="9.8" r="2.1"/><circle cx="22.5" cy="8.2" r="2.1"/><circle cx="27.5" cy="9.8" r="2.1"/><circle cx="33.5" cy="12.6" r="2.1"/><rect x="14.5" y="30.2" width="16" height="4.3" rx="1.8"/>'+slab(25,34.5)+detail('M18 26H27'),
+    k: '<path d="M22.5 12C17 12 12 15.5 12.5 21C13 25 15.5 27.5 16 31H29C29.5 27.5 32 25 32.5 21C33 15.5 28 12 22.5 12Z"/><path d="M21.2 3.5H23.8V6H26.5V8.6H23.8V11.5H21.2V8.6H18.5V6H21.2Z"/><rect x="14.5" y="30.2" width="16" height="4.3" rx="1.8"/>'+slab(25,34.5)+detail('M17 22Q22.5 25 28 22')
+  };
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" aria-hidden="true"><g fill="'+fill+'" stroke="'+line+'" stroke-width="'+sw+'" stroke-linejoin="round" stroke-linecap="round">'+p[type]+'</g></svg>';
+}
+var GLYPH={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}; // kept for any leftover
+var KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+var KG=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+var DIAG=[[-1,-1],[-1,1],[1,-1],[1,1]],ORTH=[[-1,0],[1,0],[0,-1],[0,1]];
+var VAL={p:100,n:320,b:330,r:500,q:900,k:0};
+var PUZZLES=[
+ {name:"Мат слабой линии",theme:"Задняя горизонталь",fen:"6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1"},
+ {name:"Детский мат",theme:"Атака на f7",fen:"r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1"},
+ {name:"Мат в углу",theme:"Мат конём",fen:"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1"},
+ {name:"Лестница ладей",theme:"Две ладьи",fen:"7k/1R6/8/8/8/8/8/R3K3 w - - 0 1"},
+ {name:"Дуэт ферзя и короля",theme:"Ферзь с поддержкой",fen:"7k/5Q2/6K1/8/8/8/8/8 w - - 0 1"},
+ {name:"Мат чёрных",theme:"Играют чёрные",fen:"4r1k1/8/8/8/8/8/5PPP/6K1 b - - 0 1"},
+ {name:"Дурацкий мат",theme:"Играют чёрные",fen:"rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 1"}
+];
+
+/* Opening trainer book: real main lines as [from,to] square indices (0-63) from start */
+var OPENINGS=[
+  {id:"italian",name:"Итальянская партия",eco:"C50",desc:"1.e4 e5 2.Nf3 Nc6 3.Bc4 — классика развития",
+   moves:[[52,36],[12,28],[62,45],[1,18],[61,34]],
+   notes:["Ход королевской пешки — борьба за центр.","Чёрные отвечают симметрично.","Конь развит и атакует e5.","Защита пешки e5 и развитие.","Слон на c4 смотрит на слабый пункт f7."]},
+  {id:"spanish",name:"Испанская партия (Руй Лопес)",eco:"C60",desc:"1.e4 e5 2.Nf3 Nc6 3.Bb5 — давление на коня",
+   moves:[[52,36],[12,28],[62,45],[1,18],[61,25]],
+   notes:["e4 открывает пути ферзю и слону.","Симметричный ответ.","Конь на f3.","Защита e5.","Слон на b5 связывает/атакует коня c6."]},
+  {id:"sicilian",name:"Сицилианская защита",eco:"B20",desc:"1.e4 c5 — асимметричный контрбой",
+   moves:[[52,36],[10,26],[62,45],[1,18],[51,35]],
+   notes:["Белые берут центр.","c5 — борьба за d4 без симметрии.","Развитие коня.","Конь на c6 усиливает контроль.","d4 — вскрытие центра (открытый вариант)."]},
+  {id:"qgambit",name:"Ферзевый гамбит",eco:"D06",desc:"1.d4 d5 2.c4 — давление на центр",
+   moves:[[51,35],[11,27],[50,34]],
+   notes:["Ферзевая пешка в центр.","Чёрные тоже занимают центр.","c4 атакует d5 — идея гамбита."]},
+  {id:"qga",name:"Ферзевый гамбит принятый",eco:"D20",desc:"1.d4 d5 2.c4 dxc4 — чёрные принимают жертву",
+   moves:[[51,35],[11,27],[50,34],[27,34]],
+   notes:["d4.","d5.","c4 предлагает пешку.","Чёрные принимают — игра за развитие и центр."]},
+  {id:"french",name:"Французская защита",eco:"C00",desc:"1.e4 e6 — подготовка d5",
+   moves:[[52,36],[12,20],[51,35],[11,27]],
+   notes:["e4.","e6 готовит d5 и закрытую структуру.","d4 — полный центр.","d5 — контрудар в центре."]},
+  {id:"caro",name:"Защита Каро-Канн",eco:"B10",desc:"1.e4 c6 — надёжная структура",
+   moves:[[52,36],[10,18],[51,35],[11,27]],
+   notes:["e4.","c6 готовит d5 без блокировки слона c8.","d4.","d5 — обмен или закрытие центра."]},
+  {id:"kgambit",name:"Королевский гамбит",eco:"C30",desc:"1.e4 e5 2.f4 — жертва пешки за атаку",
+   moves:[[52,36],[12,28],[53,37]],
+   notes:["e4.","e5.","f4 — классический романтический гамбит: открытые линии и быстрое развитие."]},
+  {id:"evans",name:"Гамбит Эванса",eco:"C51",desc:"1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 — жертва пешки b",
+   moves:[[52,36],[12,28],[62,45],[1,18],[61,34],[5,26],[49,33]],
+   notes:["e4.","e5.","Nf3.","Nc6.","Bc4.","Bc5.","b4 — гамбит Эванса: темп и центр."]},
+  {id:"scotch",name:"Шотландская партия",eco:"C45",desc:"1.e4 e5 2.Nf3 Nc6 3.d4 — быстрый центр",
+   moves:[[52,36],[12,28],[62,45],[1,18],[51,35]],
+   notes:["e4.","e5.","Nf3.","Nc6.","d4 — вскрытие центра, активная игра."]},
+  {id:"london",name:"Лондонская система",eco:"D02",desc:"1.d4 d5 2.Nf3 Nf6 3.Bf4 — солидная схема",
+   moves:[[51,35],[11,27],[62,45],[6,21],[58,37]],
+   notes:["d4.","d5.","Nf3.","Nf6.","Bf4 — надёжная система с контролем e5."]},
+  {id:"benko",name:"Гамбит Бенко",eco:"A57",desc:"1.d4 Nf6 2.c4 c5 3.d5 b5 — жертва пешки за давление",
+   moves:[[51,35],[6,21],[50,34],[10,26],[35,27],[9,25]],
+   notes:["d4.","Nf6.","c4.","c5.","d5.","b5 — гамбит Бенко: открытые линии на ферзевом фланге."]},
+  {id:"kingsindian",name:"Староиндийская защита",eco:"E60",desc:"1.d4 Nf6 2.c4 g6 — гипермодерн",
+   moves:[[51,35],[6,21],[50,34],[14,22]],
+   notes:["d4.","Nf6.","c4.","g6 — фианкетто и контрудар в центре позже."]},
+  {id:"english",name:"Английское начало",eco:"A10",desc:"1.c4 — фланговый контроль",
+   moves:[[50,34],[12,28],[62,45]],
+   notes:["c4 — контроль d5.","e5 — ответ в центре.","Nf3 — развитие."]},
+  {id:"scandi",name:"Скандинавская защита",eco:"B01",desc:"1.e4 d5 — немедленный контрудар",
+   moves:[[52,36],[11,27]],
+   notes:["e4.","d5 — чёрные сразу бьют в центре."]},
+  {id:"pirc",name:"Защита Пирца",eco:"B07",desc:"1.e4 d6 2.d4 Nf6 — гибкая структура",
+   moves:[[52,36],[11,19],[51,35],[6,21]],
+   notes:["e4.","d6.","d4.","Nf6 — гипермодерн, подготовка g6 и Bg7."]},
+  {id:"danish",name:"Датский гамбит",eco:"C21",desc:"1.e4 e5 2.d4 exd4 3.c3 — две пешки за стремительное развитие",gambit:true,
+   moves:[[52,36],[12,28],[51,35],[28,35],[50,42],[35,42],[61,34],[42,49],[58,49]],
+   notes:["Ход королевской пешки.","Симметричный ответ.","d4 — вскрываем центр.","Чёрные берут пешку.","c3 — вторая пешка в жертву ради развития.","Взятие второй пешки.","Bc4 нацелен на f7.","Чёрные забирают и вторую пешку.","Bxb2 — два слона смотрят на королевский фланг."]},
+  {id:"kg_accepted",name:"Королевский гамбит: Кизерицкий",eco:"C39",desc:"1.e4 e5 2.f4 exf4 3.Nf3 g5 4.h4 g4 5.Ne5 — острая главная линия",gambit:true,
+   moves:[[52,36],[12,28],[53,37],[28,37],[62,45],[14,30],[55,39],[30,38],[45,28]],
+   notes:["e4.","e5.","f4 — королевский гамбит.","Чёрные принимают жертву.","Nf3 мешает Qh4+ и готовит развитие.","g5 — удержать лишнюю пешку.","h4 — подрываем цепочку пешек.","g4 — гонит коня.","Ne5 — конь занимает сильный форпост."]},
+  {id:"muzio",name:"Гамбит Муцио",eco:"C37",desc:"1.e4 e5 2.f4 exf4 3.Nf3 g5 4.Bc4 g4 5.O-O — жертва фигуры за атаку",gambit:true,
+   moves:[[52,36],[12,28],[53,37],[28,37],[62,45],[14,30],[61,34],[30,38],[60,62],[38,45],[59,45]],
+   notes:["e4.","e5.","f4.","exf4.","Nf3.","g5.","Bc4 — слон на f7.","g4 — гонит коня.","O-O! — рокировка, конь отдаётся.","Чёрные берут коня.","Qxf3 — ферзь и слон давят на f7, колоссальная инициатива."]},
+  {id:"latvian",name:"Латвийский гамбит",eco:"C40",desc:"1.e4 e5 2.Nf3 f5 — дерзкий контрудар чёрных",gambit:true,
+   moves:[[52,36],[12,28],[62,45],[13,29],[45,28],[3,21],[51,35],[11,19],[28,34],[29,36]],
+   notes:["e4.","e5.","Nf3 атакует e5.","f5 — латвийский гамбит: острая игра.","Nxe5 — белые берут пешку.","Qf6 — ферзь давит на e5 и f2.","d4 — укрепляем коня.","d6 — гонит коня.","Nc4 — отступление на сильное поле.","fxe4 — чёрные берут пешку, игра неясна."]},
+  {id:"smith_morra",name:"Гамбит Смита-Морры",eco:"B21",desc:"1.e4 c5 2.d4 cxd4 3.c3 — против сицилианской",gambit:true,
+   moves:[[52,36],[10,26],[51,35],[26,35],[50,42],[35,42],[57,42],[1,18],[62,45],[11,19],[61,34]],
+   notes:["e4.","c5 — сицилианская защита.","d4 — вскрываем центр.","cxd4.","c3 — пешка за развитие.","dxc3.","Nxc3 — быстро развиваем коня.","Nc6.","Nf3.","d6.","Bc4 — слон давит на f7, белые получают компенсацию."]},
+  {id:"blackmar",name:"Гамбит Блэкмара-Димера",eco:"D00",desc:"1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 — жертва пешки в ферзевом пешечном",gambit:true,
+   moves:[[51,35],[11,27],[52,36],[27,36],[57,42],[6,21],[53,45],[36,45],[62,45]],
+   notes:["d4.","d5.","e4 — гамбит в центре.","dxe4.","Nc3 — развитие.","Nf6.","f3 — вскрываем линии и подрываем e4.","exf3.","Nxf3 — лёгкие фигуры развиты, инициатива у белых."]},
+  {id:"albin",name:"Контргамбит Албина",eco:"D08",desc:"1.d4 d5 2.c4 e5 — контрудар чёрных",gambit:true,
+   moves:[[51,35],[11,27],[50,34],[12,28],[35,28],[27,35],[62,45],[1,18],[54,46]],
+   notes:["d4.","d5.","c4 — ферзевый гамбит.","e5! — контргамбит Албина.","dxe5 — белые берут пешку.","d4 — пешка на d4 теснит белых.","Nf3.","Nc6 — давит на e5.","g3 — спокойное развитие слона."]},
+  {id:"budapest",name:"Венгерский гамбит (Будапешт)",eco:"A51",desc:"1.d4 Nf6 2.c4 e5 — неожиданная жертва пешки",gambit:true,
+   moves:[[51,35],[6,21],[50,34],[12,28],[35,28],[21,38],[58,37],[1,18],[62,45],[5,33],[57,51],[3,12]],
+   notes:["d4.","Nf6.","c4.","e5!? — венгерский гамбит.","dxe5 — белые принимают.","Ng4 — конь атакует e5.","Bf4 — защищаем пешку.","Nc6.","Nf3.","Bb4+ — шах слоном.","Nbd2.","Qe7 — чёрные вернут пешку с хорошей игрой."]},
+  {id:"vienna",name:"Венский гамбит",eco:"C29",desc:"1.e4 e5 2.Nc3 Nf6 3.f4 — гамбит в венской партии",gambit:true,
+   moves:[[52,36],[12,28],[57,42],[6,21],[53,37],[11,27],[37,28],[21,36],[62,45]],
+   notes:["e4.","e5.","Nc3 — венская партия.","Nf6.","f4 — венский гамбит.","d5 — главный ответ в центре.","fxe5 — белые берут пешку.","Nxe4 — конь забирает пешку.","Nf3 — развитие, игра обоюдоострая."]},
+  {id:"kg_declined",name:"Королевский гамбит отклонённый",eco:"C30",desc:"1.e4 e5 2.f4 Bc5 — чёрные не берут пешку",gambit:true,
+   moves:[[52,36],[12,28],[53,37],[5,26],[62,45],[11,19],[50,42],[6,21],[49,33]],
+   notes:["e4.","e5.","f4.","Bc5 — отказ от жертвы, давление на g1-a7.","Nf3.","d6 — укрепляем центр.","c3 — готовим d4.","Nf6.","b4 — смелая попытка завоевать центр."]},
+  {id:"fried_liver",name:"Жареная печень (Атака Фегатело)",eco:"C57",desc:"1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5 d5 5.exd5 Nxd5 6.Nxf7 — жертва коня",gambit:true,
+   moves:[[52,36],[12,28],[62,45],[1,18],[61,34],[6,21],[45,30],[11,27],[36,27],[21,27],[30,13],[4,13],[59,45],[13,20],[57,42]],
+   notes:["e4.","e5.","Nf3.","Nc6.","Bc4.","Nf6 — защита двух коней.","Ng5 — атака на f7.","d5 — главный ответ.","exd5.","Nxd5 — чёрные рискуют.","Nxf7! — жертва коня.","Kxf7 — король вынужден взять.","Qf3+ — шах с двойным ударом.","Ke6 — король идёт в центр.","Nc3 — смертельная атака на короля."]},
+  {id:"englund",name:"Гамбит Энглунда",eco:"A40",desc:"1.d4 e5 — немедленный контрудар",gambit:true,
+   moves:[[51,35],[12,28],[35,28],[1,18],[62,45],[3,12],[58,37],[12,33],[37,51],[33,49],[51,42]],
+   notes:["d4.","e5!? — гамбит Энглунда.","dxe5.","Nc6 — давление на e5.","Nf3 — защищаем пешку.","Qe7 — ферзь давит на e5.","Bf4.","Qb4+ — шах с угрозой.","Bd2.","Qxb2 — ферзь хватает пешку, но попадает в ловушку.","Bc3 — ферзь в опасности."]}
+];
+var OPEN_EXTRA={"italian":{"idea":"Быстро развить фигуры, занять центр и прицелиться слоном c4 в слабый пункт f7. Дальше обычно рокировка и подготовка d3 или c3-d4.","vars":[{"name":"Классика: 3...Bc5 4.c3 Nf6 5.d4","moves":[[52,36],[12,28],[62,45],[1,18],[61,34],[5,26],[50,42],[6,21],[51,35],[28,35],[42,35],[26,33]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bc4.","Чёрные играют Bc5.","c3 готовит d4: белые хотят пешечный центр e4–d4.","Чёрные играют Nf6.","d4 — вскрытие центра в духе итальянской партии.","Чёрные играют exd4.","Белые играют cxd4.","Bb4+ — шах слоном; на Bd2 или Nc3 идёт борьба за инициативу."],"idea":"Белые строят большой пешечный центр c3–d4, чёрные отвечают шахом и контрударом.","div":5},{"name":"Тихая игра (Pianissimo): 4.d3","moves":[[52,36],[12,28],[62,45],[1,18],[61,34],[5,26],[51,43],[6,21],[60,62],[11,19],[50,42],[8,16]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bc4.","Чёрные играют Bc5.","d3 — спокойно держим e4 и готовим c3, Re1, Nbd2.","Чёрные играют Nf6.","Белые играют O-O.","d6 — чёрные тоже держат центр.","Белые играют c3.","a6 — слон может уйти на a7, не боясь Ba2."],"idea":"Спокойная позиционная схема: белые не спешат с d4, развиваются, и играют на длинную партию.","div":5},{"name":"Защита двух коней: 3...Nf6 4.Ng5","moves":[[52,36],[12,28],[62,45],[1,18],[61,34],[6,21],[45,30],[11,27],[36,27],[18,24],[34,25],[10,18],[27,18],[9,18],[25,52],[15,23],[30,45],[28,36],[45,28],[5,19]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bc4.","Чёрные играют Nf6.","Ng5 — прямая атака на f7; чёрным нужен точный ответ d5.","Чёрные играют d5.","Белые играют exd5.","Na5 — лучший ответ: слон на c4 под боем.","Белые играют Bb5+.","Чёрные играют c6.","Белые играют dxc6.","Чёрные играют bxc6.","Be2 — слон спасается и белые остаются пешкой вверх.","Чёрные играют h6.","Белые играют Nf3.","Чёрные играют e4.","Ne5 — конь занимает центр, но чёрные получили активные фигуры.","Чёрные играют Bd6."],"idea":"Чёрные жертвуют пешку за инициативу и пару слонов, выгоняя слона c4 ходом Na5.","div":5}]},"spanish":{"idea":"Слон давит на коня c6, который защищает e5, и создаёт долгосрочное давление на центр чёрных. Партия обычно носит позиционный характер.","vars":[{"name":"Закрытая: 3...a6 4.Ba4 Nf6 5.O-O Be7","moves":[[52,36],[12,28],[62,45],[1,18],[61,25],[8,16],[25,32],[6,21],[60,62],[5,12],[61,60],[9,25],[32,41],[11,19],[50,42],[4,6]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bb5.","a6 — вопрос слону: уходи или меняй коня.","Белые играют Ba4.","Чёрные играют Nf6.","O-O — рокировка; e4 защищён ладьёй после Re1.","Чёрные играют Be7.","Белые играют Re1.","Чёрные играют b5.","Bb3 — слон остаётся на диагонали a2–g8.","Чёрные играют d6.","c3 — подготовка d4 и отступление слона на c2.","Чёрные играют O-O."],"idea":"Главная магистраль испанской партии: белые копят силы для d4, чёрные ждут и держат центр.","div":5},{"name":"Берлинская стена: 3...Nf6 4.O-O Nxe4","moves":[[52,36],[12,28],[62,45],[1,18],[61,25],[6,21],[60,62],[21,36],[51,35],[36,19],[25,18],[11,18],[35,28],[19,29],[59,3],[4,3]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bb5.","Чёрные играют Nf6.","Белые играют O-O.","Nxe4 — чёрные забирают пешку и идут на упрощения.","Белые играют d4.","Nd6 — конь уходит с атаки и бьёт слона.","Белые играют Bxc6.","Чёрные играют dxc6.","Белые играют dxe5.","Чёрные играют Nf5.","Qxd8+ — обмен ферзей: эндшпиль без ферзей уже на 8-м ходу.","Чёрные играют Kxd8."],"idea":"Ферзи сразу уходят с доски, а чёрные получают очень надёжную позицию, хотя и теряют право на рокировку.","div":5},{"name":"Обменный вариант: 4.Bxc6","moves":[[52,36],[12,28],[62,45],[1,18],[61,25],[8,16],[25,18],[11,18],[60,62],[13,21],[51,35],[28,35],[45,35],[18,26]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bb5.","Чёрные играют a6.","Bxc6 — слон меняется на коня и портит структуру.","dxc6 — сдвоенные пешки, но пара слонов в запасе.","Белые играют O-O.","Чёрные играют f6.","d4 — вскрываем центр, пока чёрные не развились.","Чёрные играют exd4.","Белые играют Nxd4.","c5 — чёрные гонят коня и получают активность."],"idea":"Белые ломают пешечную структуру чёрных: у чёрных сдвоенные пешки на c-линии, зато есть пара слонов.","div":5}]},"sicilian":{"idea":"Асимметричная борьба: чёрные меняют c-пешку на центральную d4-пешку белых и получают открытую c-линию. Белые за это получают пространство и лидерство в развитии.","vars":[{"name":"Дракон и югославская атака","moves":[[52,36],[10,26],[62,45],[11,19],[51,35],[26,35],[45,35],[6,21],[57,42],[14,22],[58,44],[5,14],[53,45],[4,6],[59,51],[1,18]],"notes":["Белые играют e4.","Чёрные играют c5.","Белые играют Nf3.","d6 — гибкий ход: Найдорф, Дракон, Scheveningen — выбор отложен.","Белые играют d4.","Чёрные играют cxd4.","Белые играют Nxd4.","Чёрные играют Nf6.","Белые играют Nc3.","g6 — драконья схема, слон смотрит по диагонали a1–h8.","Белые играют Be3.","Чёрные играют Bg7.","f3 — поддержка e4 и подготовка рокировки в длинную сторону.","Чёрные играют O-O.","Qd2 — белые идут в атаку, а чёрные получают c-линию.","Чёрные играют Nc6."],"idea":"Чёрные фианкеттируют слона на g7, белые идут на длинную рокировку и штурмуют короля пешками g и h.","div":3},{"name":"Найдорф: 5...a6","moves":[[52,36],[10,26],[62,45],[11,19],[51,35],[26,35],[45,35],[6,21],[57,42],[8,16],[58,44],[12,28],[35,41],[2,20]],"notes":["Белые играют e4.","Чёрные играют c5.","Белые играют Nf3.","Чёрные играют d6.","Белые играют d4.","Чёрные играют cxd4.","Белые играют Nxd4.","Чёрные играют Nf6.","Белые играют Nc3.","a6 — предотвращает Nb5 и Bb5+, готовит b5.","Белые играют Be3.","e5 — занять центр и выгнать коня с d4.","Nb3 — конь уходит, поле d5 остаётся слабым для чёрных.","Чёрные играют Be6."],"idea":"Ход a6 лишает белых полей b5 и подготавливает b5 и e5. Любимая система многих чемпионов.","div":3},{"name":"Закрытая: 2.Nc3","moves":[[52,36],[10,26],[57,42],[1,18],[54,46],[14,22],[61,54],[5,14],[51,43],[11,19]],"notes":["Белые играют e4.","Чёрные играют c5.","Nc3 — отказ от открытой сицилианской.","Чёрные играют Nc6.","g3 и Bg2 — фианкетто слона, давление на центр.","Чёрные играют g6.","Белые играют Bg2.","Чёрные играют Bg7.","Белые играют d3.","Чёрные играют d6."],"idea":"Белые избегают острых вариантов и играют фианкетто, строя позиционное давление.","div":2},{"name":"Алапин: 2.c3","moves":[[52,36],[10,26],[50,42],[11,27],[36,27],[3,27],[51,35],[6,21],[62,45],[12,20]],"notes":["Белые играют e4.","Чёрные играют c5.","c3 — подготовка d4.","d5 — самый энергичный ответ: чёрные быстро занимают центр.","Белые играют exd5.","Чёрные играют Qxd5.","Белые играют d4.","Чёрные играют Nf6.","Белые играют Nf3.","Чёрные играют e6."],"idea":"Белые готовят d4 и получают большой центр без жертвы пешки, избегая острой теории.","div":2}]},"qgambit":{"idea":"Белые атакуют пешку d5 ходом c4. Если чёрные берут пешку, белые возвращают её и получают сильный центр; если нет — получают пространство.","vars":[{"name":"Принятие: 2...dxc4","moves":[[51,35],[11,27],[50,34],[27,34],[62,45],[6,21],[52,44],[12,20],[61,34],[10,26],[60,62],[8,16]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют c4.","dxc4 — чёрные берут пешку, но придётся её вернуть.","Белые играют Nf3.","Чёрные играют Nf6.","Белые играют e3.","Чёрные играют e6.","Bxc4 — слон возвращает материал и развивается.","c5 — чёрные бьют по центру белых.","Белые играют O-O.","Чёрные играют a6."],"idea":"Чёрные берут пешку, но уже не удержат её: белые вернут материал с преимуществом в центре и в развитии.","div":3},{"name":"Отказ: 2...e6 (ортодоксальная защита)","moves":[[51,35],[11,27],[50,34],[12,20],[57,42],[6,21],[58,30],[5,12],[52,44],[4,6],[62,45],[15,23],[30,39],[9,17]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют c4.","e6 — надёжно защищает d5, но запирает слона c8.","Белые играют Nc3.","Чёрные играют Nf6.","Bg5 — связка коня f6, давление на d5.","Чёрные играют Be7.","Белые играют e3.","Чёрные играют O-O.","Белые играют Nf3.","Чёрные играют h6.","Белые играют Bh4.","b6 — система Тартаковера: чёрные освобождают слона."],"idea":"Чёрные надёжно держат d5, а белые связывают коня f6 слоном g5. Классическая борьба за центр.","div":3},{"name":"Славянская защита: 2...c6","moves":[[51,35],[11,27],[50,34],[10,18],[62,45],[6,21],[57,42],[27,34],[48,32],[2,29],[52,44],[12,20],[61,34],[5,33]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют c4.","c6 — защита без запирания слона.","Белые играют Nf3.","Чёрные играют Nf6.","Белые играют Nc3.","dxc4 — теперь чёрные берут пешку, зная, что смогут её удержать.","a4 — не даём чёрным закрепить пешку на b5.","Bf5 — слон выведен за цепь пешек.","Белые играют e3.","Чёрные играют e6.","Белые играют Bxc4.","Чёрные играют Bb4."],"idea":"Пешка c6 держит d5 и не запирает слона c8, который выходит на f5.","div":3}]},"qga":{"idea":"Чёрные принимают пешку, но удержать её не получится. Задача чёрных — спокойно развиться и сыграть c5, а белых — вернуть материал и использовать лидерство в развитии.","vars":[{"name":"Центр: 3.e4","moves":[[51,35],[11,27],[50,34],[27,34],[52,36],[6,21],[36,28],[21,27],[61,34],[27,17],[34,43],[1,18]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют c4.","Чёрные играют dxc4.","e4 — захват центра.","Чёрные играют Nf6.","e5 — выгоняем коня, но пешка на e5 теперь цель.","Чёрные играют Nd5.","Bxc4 — пешка возвращена.","Чёрные играют Nb6.","Bd3 — конь b6 оттеснён, белые лучше в центре.","Чёрные играют Nc6."],"idea":"Белые захватывают центр и гонят коня с f6, ценой того, что центральная пешка e5 может стать мишенью.","div":4},{"name":"Современная система: 3.Nf3 a6","moves":[[51,35],[11,27],[50,34],[27,34],[62,45],[8,16],[52,44],[6,21],[61,34],[12,20],[60,62],[10,26]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют c4.","Чёрные играют dxc4.","Белые играют Nf3.","a6 — идея b5 для удержания пешки.","Белые играют e3.","Чёрные играют Nf6.","Bxc4 — пешка возвращена с тем же темпом.","Чёрные играют e6.","O-O c5 — классическая схема: чёрные требуют равной игры.","Чёрные играют c5."],"idea":"Ход a6 готовит b5, чтобы удержать лишнюю пешку, но белые быстро возвращают материал.","div":4}]},"french":{"idea":"Чёрные строят прочную пешечную цепь e6–d5 и контратакуют центр ходом c5. Расплата — запертый слон c8.","vars":[{"name":"Продвижение: 3.e5","moves":[[52,36],[12,20],[51,35],[11,27],[36,28],[10,26],[50,42],[1,18],[62,45],[3,17],[48,40],[26,34]],"notes":["Белые играют e4.","Чёрные играют e6.","Белые играют d4.","Чёрные играют d5.","e5 — пространство; чёрные отвечают c5 и атакуют d4.","Чёрные играют c5.","Белые играют c3.","Чёрные играют Nc6.","Белые играют Nf3.","Qb6 — ферзь давит на d4 и b2.","Белые играют a3.","c4 — закрываем ферзевый фланг, готовим b5."],"idea":"Белые получают пространство, чёрные подрывают центр на ферзевом фланге. Игра сводится к борьбе за поле d4.","div":4},{"name":"Тарраш: 3.Nd2","moves":[[52,36],[12,20],[51,35],[11,27],[57,51],[6,21],[36,28],[21,11],[61,43],[10,26],[50,42],[1,18],[62,52],[26,35],[42,35],[13,21]],"notes":["Белые играют e4.","Чёрные играют e6.","Белые играют d4.","Чёрные играют d5.","Nd2 — ход Тарраша: избегаем Bb4 и сохраняем c3.","Чёрные играют Nf6.","Белые играют e5.","Чёрные играют Nfd7.","Белые играют Bd3.","Чёрные играют c5.","Белые играют c3.","Чёрные играют Nc6.","Белые играют Ne2.","cxd4 — открывается c-линия.","Белые играют cxd4.","f6 — удар по цепи e5."],"idea":"Конь на d2 не мешает пешке c и не позволяет связку слоном b4, но темп потерян.","div":4},{"name":"Обмен: 3.exd5","moves":[[52,36],[12,20],[51,35],[11,27],[36,27],[20,27],[62,45],[6,21],[61,43],[5,19],[60,62],[4,6]],"notes":["Белые играют e4.","Чёрные играют e6.","Белые играют d4.","Чёрные играют d5.","exd5 — разряжаем напряжение, симметрия.","Чёрные играют exd5.","Белые играют Nf3.","Чёрные играют Nf6.","Bd3 и Bd6 — фигуры развиваются на естественные места.","Чёрные играют Bd6.","Белые играют O-O.","Чёрные играют O-O."],"idea":"Спокойная симметричная структура: белые получают инициативу за счёт хода и развитого слона.","div":4}]},"caro":{"idea":"Каро-Канн — надёжная защита: c6 поддерживает d5 без блокировки слона c8, который быстро выходит наружу.","vars":[{"name":"Классика: 3.Nc3 dxe4 4.Nxe4 Bf5","moves":[[52,36],[10,18],[51,35],[11,27],[57,42],[27,36],[42,36],[2,29],[36,46],[29,22],[55,39],[15,23],[62,45],[1,11]],"notes":["Белые играют e4.","Чёрные играют c6.","Белые играют d4.","Чёрные играют d5.","Nc3 — давление на d5.","Чёрные играют dxe4.","Белые играют Nxe4.","Bf5 — слон выведен до того, как пешка e6 закроет диагональ.","Белые играют Ng3.","Чёрные играют Bg6.","h4 — агрессивная идея: слону g6 нужно решить вопрос.","Чёрные играют h6.","Белые играют Nf3.","Чёрные играют Nd7."],"idea":"Чёрные разменивают центральную пешку и выводят слона до пешек. Белые получают пространство, чёрные — надёжную структуру.","div":4},{"name":"Наступление: 3.e5","moves":[[52,36],[10,18],[51,35],[11,27],[36,28],[2,29],[62,45],[12,20],[61,52],[18,26],[58,44],[1,11]],"notes":["Белые играют e4.","Чёрные играют c6.","Белые играют d4.","Чёрные играют d5.","e5 — захват пространства.","Bf5 — слон выходит за пешечную цепь, это и есть идея Каро-Канн.","Белые играют Nf3.","Чёрные играют e6.","Белые играют Be2.","c5 — давление на d4.","Белые играют Be3.","Чёрные играют Nd7."],"idea":"Белые получают пространство, но чёрные хорошо развивают слона f5 и контратакуют c5.","div":4},{"name":"Панов: 3.exd5 cxd5 4.c4","moves":[[52,36],[10,18],[51,35],[11,27],[36,27],[18,27],[50,34],[6,21],[57,42],[12,20],[62,45],[5,12]],"notes":["Белые играют e4.","Чёрные играют c6.","Белые играют d4.","Чёрные играют d5.","exd5 — открываем центр.","Чёрные играют cxd5.","c4 — давление на пешку d5.","Чёрные играют Nf6.","Nc3 — классическая схема с давлением на d5.","Чёрные играют e6.","Белые играют Nf3.","Чёрные играют Be7."],"idea":"Белые меняют структуру и получают изолированную пешку d5 у чёрных или у себя — игра становится динамичной.","div":4}]},"kgambit":{"idea":"Белые жертвуют f-пешку, чтобы быстро развиться и разрушить центр чёрных. Старая романтичная система, где важны темп и атака.","vars":[{"name":"Слоновый гамбит: 3.Bc4","moves":[[52,36],[12,28],[53,37],[28,37],[61,34],[3,39],[60,61],[5,26],[51,35],[26,17]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют f4.","exf4 — гамбит принят.","Белые играют Bc4.","Qh4+ — шах, король теряет рокировку.","Kf1 — король остаётся, но компенсацию даёт центр.","Чёрные играют Bc5.","Белые играют d4.","Bb6 — слон отступает, белые продолжают атаку."],"idea":"Белые жертвуют право на рокировку, но получают сильный центр и активные слоны.","div":3},{"name":"Гамбит Фалькбеера: 2...d5","moves":[[52,36],[12,28],[53,37],[11,27],[36,27],[28,36],[51,43],[6,21],[43,36],[21,36],[62,45],[5,26]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют f4.","d5 — контргамбит Фалькбеера.","Белые играют exd5.","e4 — клин в центре, чёрные получают пространство.","Белые играют d3.","Чёрные играют Nf6.","Белые играют dxe4.","Nxe4 — конь занимает центр, чёрные хорошо развиты.","Белые играют Nf3.","Чёрные играют Bc5."],"idea":"Чёрные не берут гамбит, а отвечают контргамбитом: жертвуют пешку за быстрое развитие и инициативу.","div":3}]},"evans":{"idea":"Жертва пешки b4 выигрывает темп на слоне c5 и позволяет создать огромный центр ходами c3 и d4.","vars":[{"name":"Принятие: 5...Bxb4 6.c3 Ba5 7.d4 d6","moves":[[52,36],[12,28],[62,45],[1,18],[61,34],[5,26],[49,33],[26,33],[50,42],[33,24],[51,35],[11,19],[59,41],[3,11],[35,28],[24,17]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bc4.","Чёрные играют Bc5.","Белые играют b4.","Bxb4 — принятие гамбита.","c3 — отыгрываем темп и готовим d4.","Чёрные играют Ba5.","d4 — удар в центре.","Чёрные играют d6.","Qb3 — ферзь давит на f7 и b7.","Чёрные играют Qd7.","dxe5 Bb6 — позиция острая, чёрные пока выдерживают.","Чёрные играют Bb6."],"idea":"Белые жертвуют пешку за центр и атаку, чёрные пытаются выдержать натиск и вернуть материал в нужный момент.","div":7},{"name":"Отказ: 5...Bb6","moves":[[52,36],[12,28],[62,45],[1,18],[61,34],[5,26],[49,33],[26,17],[48,32],[8,16],[57,42],[6,21]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bc4.","Чёрные играют Bc5.","Белые играют b4.","Bb6 — слон уходит, пешка b4 остаётся.","a4 — угрожаем a5 и ловим слона.","Чёрные играют a6.","Белые играют Nc3.","Nf6 — чёрные завершают развитие."],"idea":"Чёрные отказываются от пешки и отводят слона. Белые получили темп и пространство ферзевого фланга.","div":7}]},"scotch":{"idea":"Белые сразу вскрывают центр: после размена на d4 получают лидерство в развитии и открытые линии.","vars":[{"name":"Классика: 4.Nxd4 Nf6 5.Nxc6 bxc6","moves":[[52,36],[12,28],[62,45],[1,18],[51,35],[28,35],[45,35],[6,21],[35,18],[9,18],[36,28],[3,12],[59,52],[21,27],[50,34],[2,16]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют d4.","Чёрные играют exd4.","Nxd4 — конь занимает центр.","Чёрные играют Nf6.","Nxc6 — конь меняется для портчи структуры.","Чёрные играют bxc6.","e5 — удар по ферзю.","Чёрные играют Qe7.","Белые играют Qe2.","Nd5 — конь укрепляется в центре.","Белые играют c4.","Ba6 — слон давит на c4 и мешает рокировке белых."],"idea":"Белые дают чёрным сдвоенные пешки на c-линии и открывают центр. Чёрные получают пару слонов и активность.","div":5},{"name":"Шотландский гамбит: 4.Bc4","moves":[[52,36],[12,28],[62,45],[1,18],[51,35],[28,35],[61,34],[6,21],[36,28],[11,27],[34,25],[21,36],[45,35],[2,11]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют d4.","Чёрные играют exd4.","Bc4 — белые не спешат брать d4.","Чёрные играют Nf6.","e5 — отбираем у коня поле.","d5 — контрудар.","Белые играют Bb5.","Ne4 — чёрные укрепляются в центре.","Белые играют Nxd4.","Чёрные играют Bd7."],"idea":"Белые не берут пешку сразу, а развивают слона и жертвуют тем, чтобы получить инициативу.","div":5}]},"london":{"idea":"Простая и надёжная система: слон выводится до c3/e3, строится компактная структура и неспешное давление.","vars":[{"name":"Против c5: 3...c5","moves":[[51,35],[11,27],[62,45],[6,21],[58,37],[10,26],[52,44],[1,18],[50,42],[3,17],[59,41],[26,34],[41,50],[2,29]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют Nf3.","Чёрные играют Nf6.","Белые играют Bf4.","c5 — прямая атака на d4.","Белые играют e3.","Чёрные играют Nc6.","c3 — укрепляем центр.","Чёрные играют Qb6.","Qb3 — размен ферзей или давление на b7.","Чёрные играют c4.","Белые играют Qc2.","Bf5 — слон выходит и бьёт по ферзю."],"idea":"Чёрные бьют по центру ходом c5. Белые защищают d4 и разменивают ферзей или играют на ферзевом фланге.","div":5},{"name":"Классическая схема: ...e6 и Bd6","moves":[[51,35],[11,27],[62,45],[6,21],[58,37],[12,20],[52,44],[5,19],[37,46],[4,6],[57,51],[10,26],[50,42],[1,18]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют Nf3.","Чёрные играют Nf6.","Белые играют Bf4.","e6 — закрепляем центр.","Белые играют e3.","Bd6 — слон на d6 бьёт по f4-g3.","Bg3 — слон остаётся на диагонали.","Чёрные играют O-O.","Белые играют Nbd2.","Чёрные играют c5.","Белые играют c3.","Чёрные играют Nc6."],"idea":"Чёрные размещают слона на d6 и стремятся к размену слонов. Белые держат компактную структуру.","div":5}]},"benko":{"idea":"Чёрные жертвуют пешку b5 ради открытых линий на ферзевом фланге и давления на пешки a2 и b2. Компенсация — длительная.","vars":[{"name":"Принятие: 5.cxb5 a6 6.bxa6","moves":[[51,35],[6,21],[50,34],[10,26],[35,27],[9,25],[34,25],[8,16],[25,16],[2,16],[57,42],[11,19],[52,36],[16,61],[60,61],[14,22]],"notes":["Белые играют d4.","Чёрные играют Nf6.","Белые играют c4.","Чёрные играют c5.","Белые играют d5.","b5 — гамбит Бенко.","cxb5 — белые берут пешку.","a6 — открываем линию a.","bxa6 — вторая жертва.","Bxa6 — слон давит на f1.","Белые играют Nc3.","Чёрные играют d6.","Белые играют e4.","Чёрные играют Bxf1.","Kxf1 — белый король теряет рокировку, но у чёрных остаётся долговременная компенсация.","Чёрные играют g6."],"idea":"Белые забирают пешки, чёрные получают ладьи на открытых линиях a и b и сильного слона.","div":6},{"name":"Отказ: 5.Nf3 g6","moves":[[51,35],[6,21],[50,34],[10,26],[35,27],[9,25],[62,45],[14,22],[57,42],[5,14]],"notes":["Белые играют d4.","Чёрные играют Nf6.","Белые играют c4.","Чёрные играют c5.","Белые играют d5.","Чёрные играют b5.","Nf3 — не берём пешку.","g6 — фианкетто, давление по диагонали.","Белые играют Nc3.","Bg7 — продолжаем развитие."],"idea":"Белые не принимают жертву, а развивают фигуры. Чёрные получают ту же компенсацию позже, на своих условиях.","div":6}]},"kingsindian":{"idea":"Гипермодернистский подход: чёрные позволяют белым занять центр, а затем подрывают его ходами e5 и c5.","vars":[{"name":"Классическая: 3.Nc3 Bg7 4.e4 d6 5.Nf3","moves":[[51,35],[6,21],[50,34],[14,22],[57,42],[5,14],[52,36],[11,19],[62,45],[4,6],[61,52],[12,28]],"notes":["Белые играют d4.","Чёрные играют Nf6.","Белые играют c4.","Чёрные играют g6.","Nc3 — стандартное развитие.","Чёрные играют Bg7.","e4 — большой центр, чёрные должны найти контрплей.","Чёрные играют d6.","Белые играют Nf3.","Чёрные играют O-O.","Белые играют Be2.","e5 — подрыв центра, главная идея защиты."],"idea":"Белые занимают весь центр, чёрные ждут и затем бьют по центру ходом e5.","div":4},{"name":"Система Земиша: 5.f3","moves":[[51,35],[6,21],[50,34],[14,22],[57,42],[5,14],[52,36],[11,19],[53,45],[4,6],[58,44],[12,28],[62,52],[10,18]],"notes":["Белые играют d4.","Чёрные играют Nf6.","Белые играют c4.","Чёрные играют g6.","Белые играют Nc3.","Чёрные играют Bg7.","Белые играют e4.","Чёрные играют d6.","f3 — укрепляем e4, готовим Be3 и Qd2.","Чёрные играют O-O.","Белые играют Be3.","Чёрные играют e5.","Nge2 — готовим d5 или dxe5.","c6 — готовим Nbd7 или d5."],"idea":"Белые укрепляют e4 и готовят длинную рокировку с атакой пешками на королевском фланге.","div":4},{"name":"Фианкетто: 3.g3","moves":[[51,35],[6,21],[50,34],[14,22],[54,46],[5,14],[61,54],[4,6],[57,42],[11,19],[62,45],[1,11]],"notes":["Белые играют d4.","Чёрные играют Nf6.","Белые играют c4.","Чёрные играют g6.","g3 — фианкетто, спокойная схема.","Чёрные играют Bg7.","Белые играют Bg2.","Чёрные играют O-O.","Белые играют Nc3.","Чёрные играют d6.","Белые играют Nf3.","Nbd7 — стандартное развитие."],"idea":"Белые спокойно развиваются, не создавая центра сразу, и играют на позиционное давление.","div":4}]},"english":{"idea":"Фланговое начало: белые контролируют d5 и избегают ранних дебютных обязательств. Часто получается обратная сицилианская.","vars":[{"name":"Симметричная: 1...c5","moves":[[50,34],[10,26],[57,42],[1,18],[54,46],[14,22],[61,54],[5,14]],"notes":["Белые играют c4.","c5 — зеркальный ответ.","Белые играют Nc3.","Чёрные играют Nc6.","g3 — фианкетто.","Чёрные играют g6.","Белые играют Bg2.","Bg7 — полное зеркало."],"idea":"Обе стороны играют фианкетто. Позиция спокойная и симметричная, борьба идёт на глубоком позиционном уровне.","div":1},{"name":"Обратная сицилианская: 2.Nc3 Nf6","moves":[[50,34],[12,28],[57,42],[6,21],[62,45],[1,18],[52,44],[5,33]],"notes":["Белые играют c4.","Чёрные играют e5.","Nc3 — классика.","Чёрные играют Nf6.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют e3.","Bb4 — давление на c3."],"idea":"Как сицилианская, но белые на ход быстрее. Чёрные получают прочный центр и свободную игру.","div":2},{"name":"Четыре коня: 4.g3 d5","moves":[[50,34],[12,28],[57,42],[6,21],[62,45],[1,18],[54,46],[11,27],[34,27],[21,27],[61,54],[27,17]],"notes":["Белые играют c4.","Чёрные играют e5.","Белые играют Nc3.","Чёрные играют Nf6.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют g3.","d5 — удар в центре.","Белые играют cxd5.","Nxd5 — берём пешку и ставим коня в центр.","Белые играют Bg2.","Nb6 — конь отступает, готовится сохранить равновесие."],"idea":"Чёрные быстро получают контроль центра, белые давят на ферзевом фланге.","div":2}]},"scandi":{"idea":"Чёрные сразу требуют определённости в центре. После exd5 они возвращают пешку, но вынуждены выводить ферзя или коня.","vars":[{"name":"Ферзь: 2.exd5 Qxd5 3.Nc3 Qa5","moves":[[52,36],[11,27],[36,27],[3,27],[57,42],[27,24],[51,35],[6,21],[62,45],[10,18],[61,34],[2,29]],"notes":["Белые играют e4.","Чёрные играют d5.","Белые играют exd5.","Qxd5 — быстро возвращаем пешку.","Nc3 — выигрыш темпа на ферзе.","Qa5 — ферзь прячется.","Белые играют d4.","Чёрные играют Nf6.","Белые играют Nf3.","Чёрные играют c6.","Белые играют Bc4.","Bf5 — слон выведен до c6."],"idea":"Ферзь отступает на a5, чтобы не терять времени, а белые получают лидерство в развитии.","div":2},{"name":"Конь: 2.exd5 Nf6","moves":[[52,36],[11,27],[36,27],[6,21],[51,35],[21,27],[62,45],[2,38],[61,52],[12,20]],"notes":["Белые играют e4.","Чёрные играют d5.","Белые играют exd5.","Nf6 — отдаём пешку на время.","Белые играют d4.","Nxd5 — коню нужно поле d5.","Белые играют Nf3.","Bg4 — выводим слона до e6.","Белые играют Be2.","Чёрные играют e6."],"idea":"Чёрные не выводят ферзя рано и сохраняют темп. Игра спокойнее, но белые удерживают небольшое преимущество.","div":2}]},"pirc":{"idea":"Чёрные позволяют белым занять центр, затем контратакуют фланговыми ходами и фигурами. Гибкая схема с запасными планами.","vars":[{"name":"Классическая: 3.Nc3 g6 4.Nf3","moves":[[52,36],[11,19],[51,35],[6,21],[57,42],[14,22],[62,45],[5,14],[61,52],[4,6],[60,62],[10,18]],"notes":["Белые играют e4.","Чёрные играют d6.","Белые играют d4.","Чёрные играют Nf6.","Белые играют Nc3.","g6 — фианкетто, давление на центр.","Белые играют Nf3.","Чёрные играют Bg7.","Белые играют Be2.","O-O — ответная рокировка.","Белые играют O-O.","c6 — готовимся к b5 или d5."],"idea":"Спокойная схема развития. Чёрные ждут, затем играют c5 или e5, подрывая центр.","div":4},{"name":"Австрийская атака: 4.f4","moves":[[52,36],[11,19],[51,35],[6,21],[57,42],[14,22],[53,37],[5,14],[62,45],[4,6],[61,43],[1,16]],"notes":["Белые играют e4.","Чёрные играют d6.","Белые играют d4.","Чёрные играют Nf6.","Белые играют Nc3.","Чёрные играют g6.","f4 — самая агрессивная система.","Чёрные играют Bg7.","Белые играют Nf3.","O-O — не торопимся с ходом c5.","Белые играют Bd3.","Na6 — выводим коня и готовим c5."],"idea":"Белые строят мощный центр e4–f4 и идут в лобовую атаку. Чёрным нужен точный контрудар.","div":4},{"name":"Система 150: 4.Be3 и Qd2","moves":[[52,36],[11,19],[51,35],[6,21],[57,42],[14,22],[58,44],[5,14],[59,51],[10,18],[53,45],[9,25]],"notes":["Белые играют e4.","Чёрные играют d6.","Белые играют d4.","Чёрные играют Nf6.","Белые играют Nc3.","Чёрные играют g6.","Be3 — начало системы с длинной рокировкой.","Чёрные играют Bg7.","Белые играют Qd2.","Чёрные играют c6.","Белые играют f3.","b5 — чёрные идут в контратаку на ферзевом фланге."],"idea":"Белые идут на длинную рокировку и штурм королевского фланга, чёрные отвечают на ферзевом фланге.","div":4}]},"danish":{"idea":"Белые жертвуют две пешки за быструю игру: два слона, открытые линии и инициатива против короля.","vars":[{"name":"Отказ: 3...d5","moves":[[52,36],[12,28],[51,35],[28,35],[50,42],[11,27],[36,27],[3,27],[42,35],[1,18],[62,45],[2,38]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют d4.","Чёрные играют exd4.","Белые играют c3.","d5 — контрудар, отказ от гамбита.","Белые играют exd5.","Qxd5 — ферзь выходит на d5 и получает темп.","cxd4 — белые вернули пешку и готовят атаку.","Чёрные играют Nc6.","Белые играют Nf3.","Чёрные играют Bg4."],"idea":"Чёрные возвращают материал и отказываются от жертвы. Играется как классический пешечный центр против активных фигур.","div":5},{"name":"Основная: 5...d5 6.Bxd5","moves":[[52,36],[12,28],[51,35],[28,35],[50,42],[35,42],[61,34],[42,49],[58,49],[11,27],[34,27],[6,21],[27,13],[4,13],[59,3],[5,33],[3,51],[33,51],[57,51]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют d4.","Чёрные играют exd4.","Белые играют c3.","Чёрные играют dxc3.","Белые играют Bc4.","Чёрные играют cxb2.","Белые играют Bxb2.","d5 — контрудар чёрных.","Bxd5 — не отступаем.","Чёрные играют Nf6.","Bxf7+ — жертва слона, король под ударом.","Чёрные играют Kxf7.","Qxd8 — белые забирают ферзя.","Bb4+ — шах слоном.","Белые играют Qd2.","Чёрные играют Bxd2+.","Nxd2 — размен слонов, равновесие."],"idea":"Силовое продолжение с разменом ферзей: у чёрных лишние пешки, у белых — активные фигуры и открытый король соперника.","div":9}]},"kg_accepted":{"idea":"Белые жертвуют пешку, чтобы после g5 разрушить цепь пешек, а чёрные пытаются удержать лишнюю пешку.","vars":[{"name":"Современный ответ: 3...d5","moves":[[52,36],[12,28],[53,37],[28,37],[62,45],[11,27],[36,27],[6,21],[61,25],[10,18],[27,18],[1,18],[60,62],[5,19]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют f4.","Чёрные играют exf4.","Белые играют Nf3.","d5 — удар в центре, возвращаем пешку.","Белые играют exd5.","Чёрные играют Nf6.","Bb5+ — шах, чёрные отвечают c6.","Чёрные играют c6.","Белые играют dxc6.","Чёрные играют Nxc6.","Белые играют O-O.","Bd6 — слон давит на f4."],"idea":"Чёрные возвращают пешку и стремятся к быстрому развитию. Игра сводится к ровной борьбе.","div":5},{"name":"Слон: 3.Bc4 Qh4+","moves":[[52,36],[12,28],[53,37],[28,37],[61,34],[3,39],[60,61],[5,26],[51,35],[26,17],[62,45],[39,31]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют f4.","Чёрные играют exf4.","Белые играют Bc4.","Qh4+ — ферзь выходит с шахом.","Kf1 — король остаётся в центре, но фигуры активны.","Чёрные играют Bc5.","Белые играют d4.","Чёрные играют Bb6.","Белые играют Nf3.","Qh5 — ферзь отходит."],"idea":"Белые откладывают Nf3 и предлагают сложную игру: король ходит, но центр и развитие у белых.","div":4}]},"muzio":{"idea":"Белые жертвуют коня за атаку на открытых линиях. Ключ — слон c4 и ферзь f3 против f7.","vars":[{"name":"Основная: 6...Qf6 7.e5 Qxe5 8.d3","moves":[[52,36],[12,28],[53,37],[28,37],[62,45],[14,30],[61,34],[30,38],[60,62],[38,45],[59,45],[3,21],[36,28],[21,28],[51,43],[5,23],[57,42],[6,12],[58,51],[1,18]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют f4.","Чёрные играют exf4.","Белые играют Nf3.","Чёрные играют g5.","Белые играют Bc4.","Чёрные играют g4.","Белые играют O-O.","Чёрные играют gxf3.","Qxf3 — ферзь и слон давят на f7.","Qf6 — защита f7 и угроза e4.","e5 — удар по ферзю.","Чёрные играют Qxe5.","d3 — белые подготавливают Bd2 и Nc3.","Чёрные играют Bh6.","Белые играют Nc3.","Чёрные играют Ne7.","Белые играют Bd2.","Nbc6 — чёрные защитились, позиция острая."],"idea":"Белые отдают фигуру и пешку, чёрные держатся за материал. Вся игра строится на скорости атаки.","div":11}]},"latvian":{"idea":"Чёрные атакуют центр f5. Если белые берут e5, чёрные получают игру против ферзя и слабой диагонали.","vars":[{"name":"Центр: 3.d4 fxe4 4.Nxe5","moves":[[52,36],[12,28],[62,45],[13,29],[51,35],[29,36],[45,28],[6,21],[58,30],[5,12],[28,34],[11,27]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют f5.","d4 — захват центра вместо немедленного Nxe5.","fxe4 — чёрные забирают пешку.","Nxe5 — белые возвращают пешку и выигрывают пространство.","Чёрные играют Nf6.","Белые играют Bg5.","Be7 — слон освобождает рокировку.","Белые играют Nc4.","d5 — чёрные хотят уравнять в центре."],"idea":"Белые не берут e5 сразу, а занимают центр и получают лёгкое преимущество.","div":4},{"name":"Основная: 5...fxe4 6.Nc3 Qg6","moves":[[52,36],[12,28],[62,45],[13,29],[45,28],[3,21],[51,35],[11,19],[28,34],[29,36],[57,42],[21,22],[34,44],[10,18]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют f5.","Белые играют Nxe5.","Чёрные играют Qf6.","Белые играют d4.","Чёрные играют d6.","Белые играют Nc4.","fxe4 — берём пешку.","Белые играют Nc3.","Qg6 — ферзь уходит от атаки.","Ne3 — конь отходит.","c6 — чёрные укрепляют центр."],"idea":"Чёрные берут пешку и держат оборону, надеясь на ошибку белых.","div":10}]},"smith_morra":{"idea":"Белые жертвуют пешку за быстрое развитие и инициативу. Против любого плана чёрных у белых есть быстрые фигуры.","vars":[{"name":"Основная: 6...e6 7.O-O Nf6","moves":[[52,36],[10,26],[51,35],[26,35],[50,42],[35,42],[57,42],[1,18],[62,45],[11,19],[61,34],[12,20],[60,62],[6,21],[59,52],[5,12],[61,59],[20,28]],"notes":["Белые играют e4.","Чёрные играют c5.","Белые играют d4.","Чёрные играют cxd4.","Белые играют c3.","Чёрные играют dxc3.","Белые играют Nxc3.","Чёрные играют Nc6.","Белые играют Nf3.","Чёрные играют d6.","Bc4 — слон давит на f7.","e6 — укрепление.","O-O — белые завершают развитие.","Чёрные играют Nf6.","Qe2 — ферзь готовит Rd1 и Bg5.","Чёрные играют Be7.","Белые играют Rd1.","e5 — чёрные занимают центр."],"idea":"Белые развиваются быстрее, чёрные пытаются закрепиться и вернуть материал.","div":11},{"name":"Отказ: 3...d5","moves":[[52,36],[10,26],[51,35],[26,35],[50,42],[11,27],[36,27],[3,27],[42,35],[6,21],[62,45],[12,20],[57,42],[27,19]],"notes":["Белые играют e4.","Чёрные играют c5.","Белые играют d4.","Чёрные играют cxd4.","Белые играют c3.","d5 — контрудар в центре.","Белые играют exd5.","Чёрные играют Qxd5.","Белые играют cxd4.","Nf6 — естественное развитие.","Белые играют Nf3.","Чёрные играют e6.","Nc3 — давление на ферзя.","Чёрные играют Qd6."],"idea":"Чёрные не принимают пешку, а контратакуют центр. Белые получают позицию с изолированной пешкой.","div":5}]},"blackmar":{"idea":"Белые жертвуют пешку за скорость и атаку на королевском фланге. Идея — получить инициативу и открытые линии.","vars":[{"name":"Принятие: 5...e6","moves":[[51,35],[11,27],[52,36],[27,36],[57,42],[6,21],[53,45],[36,45],[62,45],[12,20],[61,43],[1,18]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют e4.","Чёрные играют dxe4.","Белые играют Nc3.","Чёрные играют Nf6.","Белые играют f3.","exf3 — гамбит принят.","Nxf3 — конь вернул пешку и развился.","e6 — закрываем линию c8-h3.","Bd3 — слон смотрит на h7.","Чёрные играют Nc6."],"idea":"Чёрные принимают пешку и стараются выдержать давление. Белые получают лидерство в развитии.","div":8},{"name":"Отказ: 4...e5","moves":[[51,35],[11,27],[52,36],[27,36],[57,42],[6,21],[53,45],[12,28],[35,28],[3,59],[60,59],[21,38],[45,36],[38,28]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют e4.","Чёрные играют dxe4.","Белые играют Nc3.","Чёрные играют Nf6.","Белые играют f3.","e5 — контрудар, отвергающий гамбит.","Белые играют dxe5.","Qxd1+ — размен ферзей.","Белые играют Kxd1.","Ng4 — конь атакует e5.","Белые играют fxe4.","Nxe5 — равновесие."],"idea":"Чёрные идут на размен ферзей и получают равную игру.","div":7}]},"albin":{"idea":"Чёрные жертвуют пешку за клин на d4: пешка d4 стесняет белых, а слон и конь получают активность.","vars":[{"name":"Ловушка Ласкера","moves":[[51,35],[11,27],[50,34],[12,28],[35,28],[27,35],[52,44],[5,33],[58,51],[35,44],[51,33],[44,53],[60,52]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют c4.","Чёрные играют e5.","Белые играют dxe5.","Чёрные играют d4.","Белые играют e3.","Bb4+ — шах, провоцируем ошибку.","Белые играют Bd2.","dxe3 — вскрываем f2.","Белые играют Bxb4.","exf2+ — шах! Далее fxg1=N+ даёт чёрным решающую атаку.","Белые играют Ke2."],"idea":"Классическая ловушка: после жертвы слона белые попадают под атаку. Главная идея ...fxg1=N+ с матовой атакой. Попробуйте найти её сами!","div":6},{"name":"Основная: 5.Nf3 Nc6 6.g3 Be6","moves":[[51,35],[11,27],[50,34],[12,28],[35,28],[27,35],[62,45],[1,18],[54,46],[2,20],[61,54],[3,11]],"notes":["Белые играют d4.","Чёрные играют d5.","Белые играют c4.","Чёрные играют e5.","Белые играют dxe5.","Чёрные играют d4.","Белые играют Nf3.","Чёрные играют Nc6.","g3 — белые контролируют диагональ.","Be6 — слон давит на c4.","Bg2 — завершаем развитие.","Qd7 — чёрные готовят длинную рокировку."],"idea":"Белые фианкеттируют слона, чёрные получают пространство и инициативу ценой пешки.","div":9}]},"budapest":{"idea":"Чёрные жертвуют пешку ради быстрой атаки на e5. Часто пешку удаётся вернуть с хорошей игрой.","vars":[{"name":"Основная: 4.Nf3 Nc6 5.Bf4 Bb4+","moves":[[51,35],[6,21],[50,34],[12,28],[35,28],[21,38],[62,45],[1,18],[58,37],[5,33],[57,51],[3,12],[52,44],[38,28],[45,28],[18,28],[61,52],[33,51],[59,51],[11,19]],"notes":["Белые играют d4.","Чёрные играют Nf6.","Белые играют c4.","Чёрные играют e5.","Белые играют dxe5.","Ng4 — конь давит на e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bf4.","Bb4+ — шах, белым придётся ответить.","Белые играют Nbd2.","Qe7 — ферзь добавляет давление на e5.","Белые играют e3.","Ngxe5 — пешка возвращена.","Белые играют Nxe5.","Чёрные играют Nxe5.","Белые играют Be2.","Чёрные играют Bxd2+.","Белые играют Qxd2.","d6 — чёрные завершают консолидацию."],"idea":"Чёрные возвращают пешку e5 и получают активные фигуры и пару слонов, поэтому гамбит считается вполне надёжным.","div":6},{"name":"Центр: 4.e4","moves":[[51,35],[6,21],[50,34],[12,28],[35,28],[21,38],[52,36],[38,28],[53,37],[28,18],[62,45],[5,33]],"notes":["Белые играют d4.","Чёрные играют Nf6.","Белые играют c4.","Чёрные играют e5.","Белые играют dxe5.","Ng4 — центр.","e4 — захват центра.","Чёрные играют Nxe5.","f4 — бьём коня.","Чёрные играют Nec6.","Nf3 — продолжаем развитие.","Чёрные играют Bb4+."],"idea":"Белые занимают центр и гонят конька, но создают слабости в позиции.","div":6}]},"vienna":{"idea":"Белые сразу строят центр и готовятся к атаке по f-линии. Чёрные отвечают контрударом d5.","vars":[{"name":"Основная: 3...d5 4.fxe5 Nxe4 5.Nf3","moves":[[52,36],[12,28],[57,42],[6,21],[53,37],[11,27],[37,28],[21,36],[62,45],[5,12],[51,35],[4,6],[61,43],[13,29]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nc3.","Чёрные играют Nf6.","Белые играют f4.","d5 — контрудар.","fxe5 — берём пешку.","Чёрные играют Nxe4.","Nf3 — развитие.","Be7 — подготовка рокировки.","Белые играют d4.","Чёрные играют O-O.","Белые играют Bd3.","f5 — защита пешки e5."],"idea":"Чёрные удерживают пешку, а белые строят давление в центре.","div":9},{"name":"Принятие: 3...exf4","moves":[[52,36],[12,28],[57,42],[6,21],[53,37],[28,37],[36,28],[3,12],[59,52],[21,6],[62,45],[1,18]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nc3.","Чёрные играют Nf6.","Белые играют f4.","exf4 — гамбит принят.","e5 — выгоняем коня.","Qe7 — ферзь давит на e5.","Белые играют Qe2.","Ng8 — конь возвращается, чёрные теряют время.","Белые играют Nf3.","Чёрные играют Nc6."],"idea":"Чёрные принимают гамбит, но попадают в острую позицию. Белые получают лидерство в развитии.","div":5}]},"kg_declined":{"idea":"Чёрные не берут пешку и сразу выводят слона. Белые получают пространство, чёрные — быстрое развитие.","vars":[{"name":"Спокойная: 4.Nc3","moves":[[52,36],[12,28],[53,37],[5,26],[62,45],[11,19],[57,42],[6,21],[61,34],[1,18],[51,43],[2,38]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют f4.","Чёрные играют Bc5.","Белые играют Nf3.","Чёрные играют d6.","Nc3 — классическое развитие.","Чёрные играют Nf6.","Bc4 — слон давит на f7.","Чёрные играют Nc6.","Белые играют d3.","Bg4 — связка коня f3."],"idea":"Белые развиваются, не рискуя, и в итоге получают позицию вроде итальянской.","div":6}]},"fried_liver":{"idea":"Белые жертвуют коня за атаку на короля. Чёрный король остаётся в центре, под ударом фигур.","vars":[{"name":"Защита 5...Na5","moves":[[52,36],[12,28],[62,45],[1,18],[61,34],[6,21],[45,30],[11,27],[36,27],[18,24],[34,25],[10,18],[27,18],[9,18],[25,52],[15,23],[30,45],[28,36],[45,28],[5,19]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bc4.","Чёрные играют Nf6.","Белые играют Ng5.","Чёрные играют d5.","Белые играют exd5.","Na5 — конь бьёт слона.","Bb5+ — шах.","Чёрные играют c6.","dxc6 — белые забирают пешку.","Чёрные играют bxc6.","Be2 — слон отступает.","Чёрные играют h6.","Белые играют Nf3.","Чёрные играют e4.","Ne5 — центральный форпост.","Чёрные играют Bd6."],"idea":"Чёрные отказываются от опасного 5...Nxd5 и жертвуют пешку за инициативу.","div":9},{"name":"4.d4: Нападение Макса Ланге","moves":[[52,36],[12,28],[62,45],[1,18],[61,34],[6,21],[51,35],[28,35],[60,62],[21,36],[61,60],[11,27],[34,27],[3,27],[57,42],[27,24]],"notes":["Белые играют e4.","Чёрные играют e5.","Белые играют Nf3.","Чёрные играют Nc6.","Белые играют Bc4.","Чёрные играют Nf6.","d4 — прямое вскрытие центра.","Чёрные играют exd4.","O-O — ничего не боимся.","Nxe4 — берём пешку.","Белые играют Re1.","d5 — защищаем коня.","Белые играют Bxd5.","Qxd5 — ферзь берёт слона.","Nc3 — конь бьёт ферзя.","Чёрные играют Qa5."],"idea":"Белые жертвуют пешку за развитие и давление на открытой e-линии.","div":6}]},"englund":{"idea":"Чёрные сразу жертвуют пешку за быструю атаку. Рискованный дебют, где легко попасть в ловушку.","vars":[{"name":"Ловушка: 5.Qd5 f6","moves":[[51,35],[12,28],[35,28],[1,18],[62,45],[3,12],[59,27],[13,21],[28,21],[6,21],[27,41],[11,27],[57,42],[2,29]],"notes":["Белые играют d4.","Чёрные играют e5.","Белые играют dxe5.","Чёрные играют Nc6.","Белые играют Nf3.","Чёрные играют Qe7.","Qd5 — ферзь активен и защищает e5.","f6 — удар по ферзю.","Белые играют exf6.","Чёрные играют Nxf6.","Белые играют Qb3.","d5 — контрудар в центре.","Nc3 — белые довольны развитием.","Чёрные играют Bf5."],"idea":"Белые отражают атаку ходом Qd5, чёрные ищут компенсацию в быстром развитии.","div":6},{"name":"Ловушка 5.Bf4 Qb4+","moves":[[51,35],[12,28],[35,28],[1,18],[62,45],[3,12],[58,37],[12,33],[37,51],[33,49],[51,42],[5,33],[59,51],[33,42],[51,42],[49,42],[57,42]],"notes":["Белые играют d4.","Чёрные играют e5.","Белые играют dxe5.","Чёрные играют Nc6.","Белые играют Nf3.","Чёрные играют Qe7.","Bf4 — слон защищает e5 и ждёт ошибки.","Qb4+ — шах, провоцируем ответ.","Белые играют Bd2.","Qxb2 — берём пешку.","Bc3 — ферзь под угрозой.","Чёрные играют Bb4.","Белые играют Qd2.","Bxc3 — разменяем слонов.","Белые играют Qxc3.","Чёрные играют Qxc3+.","Nxc3 — белые получили лучшую позицию."],"idea":"Ферзь хватает пешку b2, но белые разменивают ферзей и остаются с более активными фигурами.","div":11}]}};
+OPENINGS.forEach(function(o){var x=OPEN_EXTRA[o.id];if(x){o.idea=x.idea;o.vars=x.vars}});
+["kgambit","evans","benko","qgambit","qga"].forEach(function(id){OPENINGS.forEach(function(o){if(o.id===id)o.gambit=true})});
+
+/* Bots with fixed Elo ratings (see BOT_ELO below). */
+var BOTS=[
+  {id:"martin",name:"Мартин",mu:5,sigma:1.2,level:1,icon:"🐣",lines:{
+    start:["Привет! Я только учусь.","Давай сыграем просто."],
+    move:["Хм...","Так нормально?","Ок."],
+    capture:["Взял!","Ура."],
+    check:["Шах?","Ой, шах!"],
+    win:["Я победил?! Круто!","Получилось!"],
+    lose:["Ты сильный...","Ещё потренируюсь."],
+    draw:["Ничья — тоже результат."]
+  }},
+  {id:"nelson",name:"Нельсон",mu:12,sigma:1.5,level:1,icon:"🙂",lines:{
+    start:["Привет! Средний уровень.","Готов к партии."],
+    move:["Интересно.","Посмотрим.","Ход сделан."],
+    capture:["Беру.","Фигура моя."],
+    check:["Шах!","Король под угрозой."],
+    win:["Победа!","Хорошая игра."],
+    lose:["Молодец!","Ты лучше сегодня."],
+    draw:["Справедливая ничья."]
+  }},
+  {id:"laura",name:"Лаура",mu:20,sigma:1.8,level:2,icon:"♟️",lines:{
+    start:["Привет! Играем на уровне клуба.","Твой ход."],
+    move:["Солидный ход.","Продолжаем.","Интересная идея."],
+    capture:["Забираю.","Обмен."],
+    check:["Шах!","Будь внимателен."],
+    win:["Победа за мной.","Хорошая партия!"],
+    lose:["Отличная игра!","Реванш?"],
+    draw:["Ничья."]
+  }},
+  {id:"andrey",name:"Андрей",mu:28,sigma:2.0,level:2,icon:"♞",lines:{
+    start:["Кандидат в мастера. Готов?","Покажи свой уровень."],
+    move:["Точный ход.","Давление растёт.","Считаю варианты."],
+    capture:["Тактический удар.","Беру с темпом."],
+    check:["Шах!","Король в опасности."],
+    win:["Техническая победа.","Хорошо сыграно."],
+    lose:["Сильный соперник.","Учусь у тебя."],
+    draw:["Боевая ничья."]
+  }},
+  {id:"maria",name:"Мария",mu:35,sigma:2.2,level:3,icon:"♛",lines:{
+    start:["Мастерский уровень. Удачи!","Покажи теорию."],
+    move:["Глубокая идея.","Позиционное преимущество.","Точность важна."],
+    capture:["Форсированный обмен.","Беру."],
+    check:["Шах!","Атака продолжается."],
+    win:["Победа.","Сильная партия."],
+    lose:["Отлично сыграно!","Ты на высоте."],
+    draw:["Достойная ничья."]
+  }},
+  {id:"viktor",name:"Виктор",mu:42,sigma:2.4,level:3,icon:"♚",lines:{
+    start:["Гроссмейстерский уровень.","Готов к серьёзной борьбе."],
+    move:["Точный расчёт.","Давление на слабости.","Контроль центра."],
+    capture:["Тактика.","Выигрываю материал."],
+    check:["Шах!","Король под атакой."],
+    win:["Победа.","Хорошая защита, но недостаточно."],
+    lose:["Впечатляющая игра!","Респект."],
+    draw:["Боевая ничья на высоком уровне."]
+  }},
+  {id:"titan",name:"Титан",mu:50,sigma:2.5,level:3,icon:"⚡",lines:{
+    start:["Максимальная сила. Удачи.","Я не прощаю ошибок."],
+    move:["Оптимальный ход.","Давление.","Нет пощады."],
+    capture:["Материал.","Форсирую."],
+    check:["Шах!","Конец близок."],
+    win:["Победа.","Как и ожидалось."],
+    lose:["Невероятно... Ты достоин.","Редкий случай."],
+    draw:["Ничья против меня — достижение."]
+  }},
+
+  /* ===== Знаменитости (вымышленные персонажи в духе известных шахматных личностей) ===== */
+  {id:"boris",name:"Дядя Боря из парка",mu:8,sigma:1.4,level:1,blunder:0.3,icon:"🧓",tag:"Парковый хастлер",lines:{
+    start:["Садись, сынок. На интерес не играем, но уважение имей.","Тридцать лет в парке — все дебюты знаю. Почти."],
+    move:["Хе-хе.","Подумай над этим.","Классика парка."],
+    capture:["Фигурка ушла.","Не зевай!"],
+    check:["Шах, как в молодости!","Королю — поклон."],
+    win:["Опыт не пропьёшь.","Приходи завтра, научу."],
+    lose:["Ну ты даёшь... Рука дрогнула.","Молодёжь пошла..."],
+    draw:["Ничья. Чай будешь?"]
+  }},
+  {id:"cat",name:"Кот Шрёдингера",mu:14,sigma:1.6,level:1,blunder:0.15,icon:"🐱",tag:"Ход одновременно верный и нет",lines:{
+    start:["Мяу. Я и выиграл, и проиграл. Пока не открыли доску.","Мур. Начнём?"],
+    move:["Мяу?","Мур-р-р.","Лапка сама пошла."],
+    capture:["Поймал мышку... то есть пешку!","Ам."],
+    check:["Шах! Мяу!","Король, ты в коробке."],
+    win:["Мяу! Я живой победитель.","Мур, победа в коробке."],
+    lose:["Значит, я проиграл. Или нет.","Мяу... грустно."],
+    draw:["Ничья — суперпозиция результата."]
+  }},
+  {id:"streamer",name:"Стример Кеша",mu:19,sigma:1.8,level:2,blunder:0.12,icon:"🎥",tag:"Блиц, донаты и хайп",lines:{
+    start:["Всем привет в чате! Сегодня рубимся с подписчиком!","Лайк, подписка, и погнали!"],
+    move:["Чат, это гениально!","Ставьте плюсы, если согласны.","Ничего не зевнул, чат?"],
+    capture:["Ржака, а не ход!","Фигуру на стол, спасибо за донат!"],
+    check:["ШАХ! Чат в огне!","Это был прикол, а не шах... или нет?"],
+    win:["Easy game, чат!","GG, донат за урок принимается."],
+    lose:["Чат, он читерит! Шучу, красавчик.","Окей, это был клип дня."],
+    draw:["Ничья. Чат разочарован."]
+  }},
+  {id:"professor",name:"Профессор Гамбит",mu:25,sigma:2.0,level:2,blunder:0.04,icon:"🎓",tag:"Блогер-мастер, объясняет каждый ход",lines:{
+    start:["Добро пожаловать! Сегодня разберём партию вместе.","Первое правило: не зевай ферзя."],
+    move:["Заметьте, это ход с идеей.","Контролируем центр, друзья.","Развитие прежде всего!"],
+    capture:["Обмен — тоже тактика.","Материал взят, внимание к безопасности короля."],
+    check:["Шах! Но это ещё не конец.","Проверим, заметил ли ты ответ."],
+    win:["Вот так выглядит позиционное преимущество.","Отличный урок для нас обоих!"],
+    lose:["Вот это да! Занесу в разбор партий.","Блестяще. Подписчики оценят."],
+    draw:["Равная борьба — хороший материал для видео."]
+  }},
+  {id:"vunderkind",name:"Вундеркинд Лёша",mu:31,sigma:2.1,level:2,blunder:0.02,icon:"🧒",tag:"Восьмилетний гений",lines:{
+    start:["Дядя, давай по-взрослому? Мама разрешила!","Я уже гроссмейстера обыграл. Почти."],
+    move:["Ой, смотри какая дырка!","Сейчас что-то придумаю.","Это легко."],
+    capture:["Ням!","Фигура была ничья, теперь моя!"],
+    check:["Шахик!","Я король, ты тоже король — но я главнее!"],
+    win:["Я победил! Купи мороженое!","Ты хорошо играл, дядя."],
+    lose:["Ну ты и ... сильный.","Я ещё вырасту."],
+    draw:["Ничья? Скучно, но ладно."]
+  }},
+  {id:"queen",name:"Принцесса Блиц",mu:36,sigma:2.2,level:3,blunder:0.05,icon:"👑",tag:"Рекордсменка по скорости",lines:{
+    start:["Блиц? Я на часах, ты на нервах.","Быстро ходим, быстро думаем."],
+    move:["Секунда на ход — не больше.","Время тикает.","Не отвлекайся."],
+    capture:["Забрала, не заметила?","Тик-так, фигура моя."],
+    check:["Шах! Быстро, быстро!","Король, беги."],
+    win:["Флаг упал — у тебя.","Скорость решает."],
+    lose:["Не успела? Бывает.","Вау. Реванш!"],
+    draw:["Ничья. Заходи ещё раз, быстрее."]
+  }},
+  {id:"endgame",name:"Маэстро Эндшпиля",mu:41,sigma:2.4,level:3,blunder:0,icon:"🏆",tag:"Выжимает выигрыш из любой позиции",lines:{
+    start:["Фигур мало — вот где начинается шахматы.","Давай сыграем. Но помни — финал за мной."],
+    move:["Каждая пешка на счету.","Король — боевая фигура.","Терпение."],
+    capture:["Размен — путь к эндшпилю.","Беру, упрощаем."],
+    check:["Шах. Просто и точно.","Король вынужден идти."],
+    win:["Эндшпиль решает всё.","Техника — это красиво."],
+    lose:["Ты переиграл меня на последних ходах.","Уважаю."],
+    draw:["Ничья в эндшпиле — всё равно искусство."]
+  }},
+  {id:"attacker",name:"Король Атаки",mu:44,sigma:2.4,level:3,blunder:0,icon:"🔥",tag:"Романтик, жертвует всё ради мата",lines:{
+    start:["Жертвы — моё второе имя!","Защищаться скучно. Нападаем!"],
+    move:["Все фигуры на короля!","Открой линии — открою и тебя.","Без паники, будет красиво."],
+    capture:["Беру — чтобы потом отдать больше!","Материал — всего лишь сырьё."],
+    check:["ШАХ! И это только начало!","Король, беги — не успеешь."],
+    win:["Мат красив, как поэма.","Атака победила."],
+    lose:["Жертва не прошла... Но это было красиво.","Ты выжил. Уважаю."],
+    draw:["Вечный шах — тоже искусство."]
+  }},
+  {id:"north",name:"Северный Чемпион",mu:52,sigma:2.5,level:3,blunder:0,icon:"❄️",tag:"Хладнокровный универсал",lines:{
+    start:["Спокойно. Начнём.","Каждая партия — пазл. Давай решим."],
+    move:["Ход без суеты.","Терпеливо давлю.","Ты ошибёшься первым."],
+    capture:["Малое преимущество.","Забираю. Без эмоций."],
+    check:["Шах.","Король, остаётся одно."],
+    win:["Преимущество накопилось.","Достойная игра."],
+    lose:["Редко проигрываю. Но случается.","Хорошая игра. Серьёзно."],
+    draw:["Ничья. Чуть недожал."]
+  }},
+  {id:"iron",name:"Железный Чемпион",mu:58,sigma:2.6,level:3,blunder:0,icon:"🦾",tag:"Легенда, не знающая слабостей",lines:{
+    start:["Я не играю на ничью.","Ошибка — и партия окончена."],
+    move:["Точно и без жалости.","Давление растёт.","Каждый ход — по плану."],
+    capture:["Материал — мой.","Расчёт был до конца."],
+    check:["Шах. Дальше — мат.","Король, твоё время вышло."],
+    win:["Победа — естественный результат.","Ты не готов. Тренируйся."],
+    lose:["Это... невозможно. Ты — исключение.","Запиши эту партию. Она войдёт в историю."],
+    draw:["Ничья со мной — повод для гордости."]
+  }}
+];
+var BOT_ELO={martin:500,boris:650,nelson:800,cat:900,streamer:1050,laura:1150,professor:1300,andrey:1450,vunderkind:1600,maria:1750,queen:1900,viktor:2050,endgame:2200,attacker:2350,titan:2500,north:2650,iron:2800};
+BOTS.forEach(function(b){b.elo=BOT_ELO[b.id]||1200});
+BOTS.sort(function(a,b){return a.elo-b.elo});
+function botSay(bot,kind){
+  var arr=(bot&&bot.lines&&bot.lines[kind])||["..."];
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+function botDisplayRating(bot){return bot.elo}
+
+/* ========== Elo rating ==========
+ * Expected score E = 1 / (1 + 10^((Rb - Ra)/400)); new rating R' = R + K * (S - E).
+ * S: 1 win, 0.5 draw, 0 loss (resignation = loss).
+ * K-factor: 40 for the first 20 rated games (fast calibration), 20 afterwards, 10 above 2400.
+ */
+var ELO={start:1000,min:100,provisionalGames:20};
+function eloExpected(ra,rb){return 1/(1+Math.pow(10,(rb-ra)/400))}
+function eloK(rating,games){
+  if(games<ELO.provisionalGames)return 40;
+  if(rating>=2400)return 10;
+  return 20;
+}
+/** Returns the new rating for a player with `rating` after a game vs `oppRating` (score: 1 / 0.5 / 0). */
+function eloUpdate(rating,oppRating,score,games){
+  var delta=eloK(rating,games)*(score-eloExpected(rating,oppRating));
+  return Math.max(ELO.min,Math.round(rating+delta));
+}
+function humanScoreFromResult(stat, resigned, humanColor){
+  if(resigned) return 0;
+  if(stat&&stat.win) return stat.win===humanColor ? 1 : 0;
+  return 0.5;
+}
+
+/* ================= engine ================= */
+function opp(c){return c==="w"?"b":"w"}
+function colorOf(pc){return pc===pc.toUpperCase()?"w":"b"}
+function inb(r,f){return r>=0&&r<8&&f>=0&&f<8}
+function sqName(s){return "abcdefgh"[s&7]+(8-(s>>3))}
+function parseFen(fen){
+  var p=fen.split(" "),b=[];
+  p[0].split("/").forEach(function(row){for(var i=0;i<row.length;i++){var c=row[i];if(/\d/.test(c)){for(var k=0;k<+c;k++)b.push(null)}else b.push(c)}});
+  var ep=-1;if(p[3]&&p[3]!=="-")ep=(8-(+p[3][1]))*8+"abcdefgh".indexOf(p[3][0]);
+  return {b:b,turn:p[1],c:p[2]||"-",ep:ep,half:+p[4]||0,full:+p[5]||1};
+}
+function startState(){return parseFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")}
+function attacked(b,sq,by){
+  var r=sq>>3,f=sq&7,i,d,rr,ff,pc,pr=by==="w"?r+1:r-1;
+  for(d=-1;d<=1;d+=2){ff=f+d;if(inb(pr,ff)){pc=b[pr*8+ff];if(pc&&pc.toLowerCase()==="p"&&colorOf(pc)===by)return true}}
+  for(i=0;i<8;i++){rr=r+KN[i][0];ff=f+KN[i][1];if(inb(rr,ff)){pc=b[rr*8+ff];if(pc&&pc.toLowerCase()==="n"&&colorOf(pc)===by)return true}}
+  for(i=0;i<8;i++){rr=r+KG[i][0];ff=f+KG[i][1];if(inb(rr,ff)){pc=b[rr*8+ff];if(pc&&pc.toLowerCase()==="k"&&colorOf(pc)===by)return true}}
+  function ray(dirs,types){
+    for(var j=0;j<dirs.length;j++){rr=r+dirs[j][0];ff=f+dirs[j][1];
+      while(inb(rr,ff)){pc=b[rr*8+ff];if(pc){if(colorOf(pc)===by&&types.indexOf(pc.toLowerCase())>=0)return true;break}rr+=dirs[j][0];ff+=dirs[j][1]}}
+    return false;
+  }
+  return ray(DIAG,["b","q"])||ray(ORTH,["r","q"]);
+}
+function kingSq(b,c){return b.indexOf(c==="w"?"K":"k")}
+function inCheck(st,c){return attacked(st.b,kingSq(st.b,c),opp(c))}
+function genPseudo(st){
+  var b=st.b,c=st.turn,out=[],s,pc,t,r,f,i,rr,ff,tp,en=opp(c);
+  for(s=0;s<64;s++){
+    pc=b[s];if(!pc||colorOf(pc)!==c)continue;
+    t=pc.toLowerCase();r=s>>3;f=s&7;
+    if(t==="p"){
+      var dir=c==="w"?-1:1,start=c==="w"?6:1,last=c==="w"?0:7;
+      rr=r+dir;
+      if(inb(rr,f)&&!b[rr*8+f]){
+        pushP(out,s,rr*8+f,rr===last);
+        if(r===start&&!b[(r+2*dir)*8+f])out.push({f:s,t:(r+2*dir)*8+f});
+      }
+      for(var d=-1;d<=1;d+=2){ff=f+d;if(!inb(rr,ff))continue;tp=b[rr*8+ff];
+        if(tp&&colorOf(tp)===en)pushP(out,s,rr*8+ff,rr===last);
+        else if(!tp&&st.ep===rr*8+ff)out.push({f:s,t:rr*8+ff,e:1});}
+    }else if(t==="n"||t==="k"){
+      var T=t==="n"?KN:KG;
+      for(i=0;i<8;i++){rr=r+T[i][0];ff=f+T[i][1];if(!inb(rr,ff))continue;tp=b[rr*8+ff];if(!tp||colorOf(tp)!==c)out.push({f:s,t:rr*8+ff})}
+    }else{
+      var dirs=t==="b"?DIAG:t==="r"?ORTH:DIAG.concat(ORTH);
+      for(i=0;i<dirs.length;i++){rr=r+dirs[i][0];ff=f+dirs[i][1];
+        while(inb(rr,ff)){tp=b[rr*8+ff];if(tp){if(colorOf(tp)!==c)out.push({f:s,t:rr*8+ff});break}out.push({f:s,t:rr*8+ff});rr+=dirs[i][0];ff+=dirs[i][1]}}
+    }
+  }
+  /* castling */
+  var home=c==="w"?60:4,K=c==="w"?"K":"k",R=c==="w"?"R":"r";
+  if(b[home]===K&&!attacked(b,home,en)){
+    var ks=c==="w"?"K":"k",qs=c==="w"?"Q":"q";
+    if(st.c.indexOf(ks)>=0&&b[home+3]===R&&!b[home+1]&&!b[home+2]&&!attacked(b,home+1,en)&&!attacked(b,home+2,en))out.push({f:home,t:home+2,c:1});
+    if(st.c.indexOf(qs)>=0&&b[home-4]===R&&!b[home-1]&&!b[home-2]&&!b[home-3]&&!attacked(b,home-1,en)&&!attacked(b,home-2,en))out.push({f:home,t:home-2,c:1});
+  }
+  return out;
+}
+function pushP(out,f,t,promo){
+  if(promo){["q","r","b","n"].forEach(function(p){out.push({f:f,t:t,p:p})})}else out.push({f:f,t:t});
+}
+function make(st,m){
+  var b=st.b.slice(),pc=b[m.f],w=colorOf(pc)==="w",t=pc.toLowerCase();
+  var cap=b[m.t]||m.e;
+  b[m.t]=pc;b[m.f]=null;
+  if(m.e)b[(m.f>>3)*8+(m.t&7)]=null;
+  if(m.p)b[m.t]=w?m.p.toUpperCase():m.p;
+  if(m.c){
+    if(m.t===62){b[61]=b[63];b[63]=null}else if(m.t===58){b[59]=b[56];b[56]=null}
+    else if(m.t===6){b[5]=b[7];b[7]=null}else{b[3]=b[0];b[0]=null}
+  }
+  var c=st.c;
+  if(pc==="K")c=c.replace("K","").replace("Q","");
+  if(pc==="k")c=c.replace("k","").replace("q","");
+  if(m.f===63||m.t===63)c=c.replace("K","");
+  if(m.f===56||m.t===56)c=c.replace("Q","");
+  if(m.f===7||m.t===7)c=c.replace("k","");
+  if(m.f===0||m.t===0)c=c.replace("q","");
+  if(!c)c="-";
+  return {b:b,turn:opp(st.turn),c:c,ep:(t==="p"&&Math.abs(m.t-m.f)===16)?(m.f+m.t)/2:-1,half:(t==="p"||cap)?0:st.half+1,full:st.full+(w?0:1)};
+}
+function legal(st){
+  var me=st.turn;
+  return genPseudo(st).filter(function(m){var n=make(st,m);return !attacked(n.b,kingSq(n.b,me),opp(me))});
+}
+function isMate(st){return inCheck(st,st.turn)&&legal(st).length===0}
+function matingMoves(st){return legal(st).filter(function(m){return isMate(make(st,m))})}
+function perft(st,d){
+  if(d===0)return 1;var L=legal(st);if(d===1)return L.length;
+  var n=0;for(var i=0;i<L.length;i++)n+=perft(make(st,L[i]),d-1);return n;
+}
+function key(st){return st.b.map(function(x){return x||"."}).join("")+st.turn+st.c+st.ep}
+function san(st,m,L){
+  var pc=st.b[m.f],t=pc.toLowerCase(),s;
+  if(m.c)s=(m.t&7)>(m.f&7)?"O-O":"O-O-O";
+  else{
+    var cap=st.b[m.t]||m.e;
+    if(t==="p"){s=cap?"abcdefgh"[m.f&7]+"x":"";s+=sqName(m.t);if(m.p)s+="="+m.p.toUpperCase()}
+    else{
+      s=t.toUpperCase();
+      var oth=L.filter(function(x){return x!==m&&st.b[x.f]===pc&&x.t===m.t});
+      if(oth.length){
+        var sf=oth.some(function(o){return (o.f&7)===(m.f&7)}),sr=oth.some(function(o){return (o.f>>3)===(m.f>>3)});
+        if(!sf)s+="abcdefgh"[m.f&7];else if(!sr)s+=8-(m.f>>3);else s+=sqName(m.f);
+      }
+      if(cap)s+="x";s+=sqName(m.t);
+    }
+  }
+  var n=make(st,m);
+  if(inCheck(n,n.turn))s+=legal(n).length?"+":"#";
+  return s;
+}
+function insufficient(b){
+  var minors=0;
+  for(var i=0;i<64;i++){var p=b[i];if(!p)continue;var t=p.toLowerCase();if(t==="k")continue;if(t==="b"||t==="n")minors++;else return false}
+  return minors<=1;
+}
+function gameStatus(st,keys){
+  var L=legal(st),chk=inCheck(st,st.turn);
+  if(!L.length)return chk?{over:true,win:opp(st.turn),txt:"Мат. Победили "+(st.turn==="w"?"чёрные":"белые")+"."}:{over:true,draw:"stale",txt:"Пат. Ничья."};
+  if(insufficient(st.b))return {over:true,draw:"draw",txt:"Ничья: недостаточно материала."};
+  if(st.half>=100)return {over:true,draw:"draw",txt:"Ничья по правилу 50 ходов."};
+  var k=key(st),n=0;keys.forEach(function(x){if(x===k)n++});
+  if(n>=3)return {over:true,draw:"draw",txt:"Ничья: трёхкратное повторение."};
+  return {over:false,chk:chk};
+}
+
+/* ---- computer player ---- */
+function evaluate(st){
+  var s=0,b=st.b;
+  for(var i=0;i<64;i++){
+    var pc=b[i];if(!pc)continue;
+    var t=pc.toLowerCase(),w=pc===pc.toUpperCase(),r=i>>3,f=i&7,v=VAL[t];
+    var adv=w?7-r:r,cen=(3.5-Math.abs(f-3.5))+(3.5-Math.abs(r-3.5));
+    if(t==="p")v+=adv*7+cen*1.5;
+    else if(t==="n")v+=cen*6;
+    else if(t==="b")v+=cen*3;
+    else if(t==="r"&&adv===6)v+=15;
+    else if(t==="q")v+=cen;
+    else if(t==="k")v+=(adv===0&&(f<=2||f>=6))?25:-cen*3;
+    s+=w?v:-v;
+  }
+  return st.turn==="w"?s:-s;
+}
+function order(st,moves){
+  var b=st.b;
+  moves.forEach(function(m){
+    var v=b[m.t]?VAL[b[m.t].toLowerCase()]:(m.e?100:0);
+    m.o=(v?10*v-VAL[b[m.f].toLowerCase()]:0)+(m.p?800:0);
+  });
+  return moves.sort(function(a,c){return c.o-a.o});
+}
+function ownKingSafe(n,color){return !attacked(n.b,kingSq(n.b,color),opp(color))}
+function qsearch(st,alpha,beta,qd){
+  var stand=evaluate(st);
+  if(stand>=beta)return beta;if(stand>alpha)alpha=stand;
+  if(qd>=4)return alpha;
+  var b=st.b,caps=genPseudo(st).filter(function(m){return b[m.t]||m.e||m.p==="q"});
+  order(st,caps);
+  for(var i=0;i<caps.length;i++){
+    var n=make(st,caps[i]);if(!ownKingSafe(n,st.turn))continue;
+    var sc=-qsearch(n,-beta,-alpha,qd+1);
+    if(sc>=beta)return beta;if(sc>alpha)alpha=sc;
+  }
+  return alpha;
+}
+function negamax(st,depth,alpha,beta,ply){
+  if(depth===0)return qsearch(st,alpha,beta,0);
+  var moves=order(st,genPseudo(st)),any=false,best=-Infinity;
+  for(var i=0;i<moves.length;i++){
+    var n=make(st,moves[i]);if(!ownKingSafe(n,st.turn))continue;
+    any=true;
+    var sc=-negamax(n,depth-1,-beta,-alpha,ply+1);
+    if(sc>best)best=sc;if(best>alpha)alpha=best;if(alpha>=beta)break;
+  }
+  if(!any)return inCheck(st,st.turn)?-30000+ply:0;
+  return best;
+}
+function chooseMove(st,level,blunder){
+  var L=legal(st);if(!L.length)return null;
+  if(typeof blunder==="number"){if(Math.random()<blunder)return L[Math.floor(Math.random()*L.length)]}
+  else if(level===1&&Math.random()<0.35)return L[Math.floor(Math.random()*L.length)];
+  var depth=level===3?3:level===2?2:1,best=null,bs=-Infinity;
+  order(st,L);
+  for(var i=0;i<L.length;i++){
+    var n=make(st,L[i]);
+    var sc=-negamax(n,depth-1,-100000,100000,1)+Math.random()*(level===3?2:level===2?8:20);
+    if(sc>bs){bs=sc;best=L[i]}
+  }
+  return best;
+}
+window.__engine={PUZZLES:PUZZLES,parseFen:parseFen,startState:startState,perft:perft,matingMoves:matingMoves,chooseMove:chooseMove,legal:legal,make:make};
+
+/* ================= UI ================= */
+var $=function(id){return document.getElementById(id)};
+var V={st:null,sel:null,last:null,hint:-1,flip:false,mark:-1,markCls:"",locked:false,click:null};
+var store={mate:{results:{},pts:0,streak:0},cfg:{side:"w",level:2},elo:ELO.start,botId:null,ratedGames:0};
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+(function(){
+  var m=lsGet("chess-mate");if(m)store.mate=Object.assign(store.mate,m);
+  var c=lsGet("chess-cfg");if(c)store.cfg=Object.assign(store.cfg,c);
+  var e=lsGet("chess-elo2");
+  if(e&&typeof e.elo==="number"){
+    store.elo=Math.max(ELO.min,Math.round(e.elo));
+    store.ratedGames=e.ratedGames||0;
+  }else{
+    // Migrate from the old TrueSkill (μ, σ) record: conservative skill → Elo
+    var old=lsGet("chess-trueskill");
+    if(old&&typeof old.mu==="number"){
+      var sg=typeof old.sigma==="number"?old.sigma:25/3;
+      store.elo=Math.max(ELO.min,Math.min(2800,Math.round((old.mu-3*sg)*40+400)));
+      store.ratedGames=old.ratedGames||0;
+    }
+  }
+})();
+function saveMate(){lsSet("chess-mate",store.mate)}
+function saveElo(){lsSet("chess-elo2",{elo:store.elo,ratedGames:store.ratedGames})}
+function getBot(id){for(var i=0;i<BOTS.length;i++)if(BOTS[i].id===id)return BOTS[i];return BOTS[0]}
+function refreshEloUI(){
+  if($("elo")){
+    $("elo").textContent=store.elo;
+    $("elo").title="Партий в рейтинге: "+(store.ratedGames||0)+(store.ratedGames<ELO.provisionalGames?" (предварительный рейтинг)":"");
+  }
+}
+function pieceName(pc){return {k:"король",q:"ферзь",r:"ладья",b:"слон",n:"конь",p:"пешка"}[pc.toLowerCase()]+(colorOf(pc)==="w"?" белый":" чёрный")}
+
+function render(){
+  var el=$("board");el.innerHTML="";
+  var st=V.st,targets={};
+  if(V.sel!==null)legal(st).forEach(function(m){if(m.f===V.sel)targets[m.t]=true});
+  for(var v=0;v<64;v++){
+    var vr=v>>3,vf=v&7,r=V.flip?7-vr:vr,f=V.flip?7-vf:vf,s=r*8+f,pc=st.b[s];
+    var b=document.createElement("button");
+    b.className="sq"+((r+f)%2?" dk":"");
+    if(V.sel===s)b.className+=" sel";
+    if(V.last&&(V.last.f===s||V.last.t===s))b.className+=" last";
+    if(V.hint===s)b.className+=" hint";
+    if(V.mark===s)b.className+=" "+V.markCls;
+    if(V.mark2===s&&V.mark2Cls)b.className+=" "+V.mark2Cls;
+    if(targets[s])b.className+=" target"+(pc?" cap":"");
+    b.dataset.sq=s;
+    b.setAttribute("aria-label",sqName(s)+(pc?", "+pieceName(pc):""));
+    if(V.mark===s&&V.markCls==="mated"){var bd=document.createElement("span");bd.className="mate-badge";bd.textContent="#";bd.setAttribute("aria-hidden","true");b.appendChild(bd)}
+    if(V.mark===s&&(V.markCls==="stale"||V.markCls==="drawn")){
+      var db=document.createElement("span");db.className="draw-badge"+(V.markCls==="stale"?" stale":"");
+      db.textContent=V.markCls==="stale"?"=":"½";db.setAttribute("aria-hidden","true");b.appendChild(db);
+    }
+    if(V.mark2===s&&(V.mark2Cls==="stale"||V.mark2Cls==="drawn")){
+      var db2=document.createElement("span");db2.className="draw-badge"+(V.mark2Cls==="stale"?" stale":"");
+      db2.textContent=V.mark2Cls==="stale"?"=":"½";db2.setAttribute("aria-hidden","true");b.appendChild(db2);
+    }
+    if(pc){var sp=document.createElement("span");sp.className="p "+colorOf(pc);sp.innerHTML=pieceSVG(pc.toLowerCase(),colorOf(pc));b.appendChild(sp)}
+    if(vf===0){var cr=document.createElement("span");cr.className="coord r";cr.textContent=8-r;b.appendChild(cr)}
+    if(vr===7){var cf=document.createElement("span");cf.className="coord f";cf.textContent="abcdefgh"[f];b.appendChild(cf)}
+    b.addEventListener("click",function(e){if(V.click)V.click(+e.currentTarget.dataset.sq)});
+    el.appendChild(b);
+  }
+  $("pts").textContent=store.mate.pts;$("streak").textContent=store.mate.streak;
+  refreshEloUI();
+}
+function labels(top,tc,bot,bc,active){
+  $("topTxt").textContent=top;$("topDot").className="dot "+tc;
+  $("botTxt").textContent=bot;$("botDot").className="dot "+bc;
+  $("topLbl").hidden=!top;
+  $("topLbl").classList.toggle("act",active==="top");$("botLbl").classList.toggle("act",active==="bot");
+}
+function shake(){var b=$("board");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+
+/* ---------- mate in 1 ---------- */
+var M={i:0,done:false,hinted:false,shown:false};
+function mateLoad(i){
+  var P=PUZZLES[i],st=parseFen(P.fen);
+  M={i:i,done:false,hinted:false,shown:false};
+  V={st:st,sel:null,last:null,hint:-1,flip:st.turn==="b",mark:-1,markCls:"",locked:false,click:mateClick};
+  $("pname").textContent=P.name;$("theme").textContent="Задача "+(i+1)+" из "+PUZZLES.length+" · "+P.theme;
+  labels("","",st.turn==="w"?"Ход белых: поставьте мат":"Ход чёрных: поставьте мат",st.turn,"bot");
+  $("nextBtn").disabled=store.mate.results[i]===undefined;
+  mateMsg("Выберите фигуру и клетку, на которую она пойдёт.");
+  render();mateList();
+}
+function mateMsg(t,cls){var m=$("msg");m.textContent=t;m.className="msg"+(cls?" "+cls:"")}
+function mateList(){
+  var l=$("list");l.innerHTML="";
+  PUZZLES.forEach(function(_,i){
+    var b=document.createElement("button"),r=store.mate.results[i];
+    b.textContent=i+1;b.className=(i===M.i?"cur ":"")+(r===undefined?"":"s"+r);
+    b.setAttribute("aria-label","Задача "+(i+1));
+    b.addEventListener("click",function(){mateLoad(i)});l.appendChild(b);
+  });
+}
+function mateClick(s){
+  if(M.done||V.locked)return;
+  var st=V.st,pc=st.b[s];
+  if(V.sel!==null){
+    var ms=legal(st).filter(function(x){return x.f===V.sel&&x.t===s});
+    if(ms.length){return matePlay(ms.filter(function(x){return !x.p||x.p==="q"})[0])}
+  }
+  if(pc&&colorOf(pc)===st.turn){V.sel=s;V.hint=-1}else V.sel=null;
+  render();
+}
+function matePlay(m){
+  var before=V.st,n=make(before,m),me=before.turn,desc=sqName(m.f)+" → "+sqName(m.t);
+  V.sel=null;V.last=m;
+  if(isMate(n)){
+    V.st=n;M.done=true;V.mark=kingSq(n.b,n.turn);V.markCls="mated";
+    var gain=M.shown?0:M.hinted?2:3;
+    if(store.mate.results[M.i]===undefined){store.mate.results[M.i]=gain;store.mate.pts+=gain;store.mate.streak=gain>0?store.mate.streak+1:0}
+    saveMate();$("nextBtn").disabled=false;
+    mateMsg("Мат! "+desc+(M.shown?"":" · +"+gain),"good");
+    render();mateList();
+  }else{
+    V.st=n;V.locked=true;
+    mateMsg(desc+(inCheck(n,n.turn)?": это шах, но королю есть как спастись.":": король не в шахе. Нужен ход, после которого спасения нет."),"bad");
+    store.mate.streak=0;saveMate();render();shake();
+    setTimeout(function(){V.st=before;V.last=null;V.locked=false;render()},1400);
+  }
+}
+$("hintBtn").addEventListener("click",function(){
+  if(M.done||V.locked)return;var mm=matingMoves(V.st);if(!mm.length)return;
+  M.hinted=true;V.hint=mm[0].f;V.sel=null;mateMsg("Мат ставит выделенная фигура.");render();
+});
+$("showBtn").addEventListener("click",function(){
+  if(M.done||V.locked)return;var mm=matingMoves(V.st);if(!mm.length)return;
+  M.shown=true;matePlay(mm[0]);
+});
+$("nextBtn").addEventListener("click",function(){mateLoad((M.i+1)%PUZZLES.length)});
+
+/* ---------- full game ---------- */
+var G=null,thinkToken=0;
+function savedKey(mode){return "chess-game-"+mode}
+function newGame(mode,opts){
+  thinkToken++;
+  var human="w";
+  if(mode==="computer"||mode==="bots"){human=store.cfg.side==="r"?(Math.random()<.5?"w":"b"):store.cfg.side}
+  var bot=null,level=store.cfg.level;
+  if(mode==="bots"){
+    bot=getBot(store.botId||(opts&&opts.botId)||"laura");
+    store.botId=bot.id;
+    level=bot.level;
+  }
+  G={mode:mode,human:human,level:level,bot:bot,hist:[],st:startState(),keys:[],over:false,result:"",resigned:false,pending:null,eloApplied:false};
+  G.keys=[key(G.st)];
+  if(opts&&opts.moves){
+    opts.moves.forEach(function(mv){
+      var L=legal(G.st),m=L.filter(function(x){return x.f===mv[0]&&x.t===mv[1]&&(x.p||"")===(mv[2]||"")})[0];
+      if(m)pushMove(m,true);
+    });
+  }
+  if(opts&&opts.human){G.human=opts.human;G.level=opts.level||G.level}
+  if(opts&&opts.botId){G.bot=getBot(opts.botId);G.level=G.bot.level}
+  // Finished game loaded from storage: never re-apply Elo
+  if(opts&&opts.result){
+    G.resigned=!!opts.resigned;
+    G.over=true;
+    G.result=opts.result;
+    G.eloApplied=true;
+  }
+  syncGame();
+}
+function pushMove(m,silent){
+  var L=legal(G.st),s=san(G.st,m,L),n=make(G.st,m);
+  G.hist.push({before:G.st,m:m,san:s});G.st=n;G.keys.push(key(n));
+}
+function saveGame(){
+  if(!G)return;
+  lsSet(savedKey(G.mode),{moves:G.hist.map(function(h){return [h.m.f,h.m.t,h.m.p||""]}),human:G.human,level:G.level,botId:G.bot?G.bot.id:null,resigned:G.resigned,result:G.result});
+}
+function isVsAI(){return G&&(G.mode==="computer"||G.mode==="bots")}
+function aiTurn(){return isVsAI()&&!G.over&&G.st.turn!==G.human}
+function aiName(){return G.mode==="bots"&&G.bot?G.bot.name:"Компьютер"}
+function applyEloResult(stat){
+  // Rated bot games only, once, and only if human actually played (or resigned)
+  if(!G||G.eloApplied||G.mode!=="bots"||!G.bot)return;
+  if(!G.over)return;
+  var humanMoved=G.hist.some(function(h,i){
+    var mover=i%2===0?"w":"b";
+    return mover===G.human;
+  });
+  if(!humanMoved&&!G.resigned)return;
+
+  G.eloApplied=true;
+  var score=humanScoreFromResult(stat,G.resigned,G.human); // 1 / 0.5 / 0
+  var oldElo=store.elo;
+  store.elo=eloUpdate(store.elo,G.bot.elo,score,store.ratedGames||0);
+  store.ratedGames=(store.ratedGames||0)+1;
+  saveElo();refreshEloUI();
+
+  var d=store.elo-oldElo;
+  var base=(G.result||"").replace(/\s*·\s*(Elo|TS|TrueSkill)[^\n]*$/,"");
+  G.result=base+" · Elo "+(d>0?"+":"")+d+" → "+store.elo;
+}
+function syncGame(){
+  var st=G.st,stat=gameStatus(st,G.keys);
+  if(!G.over){G.over=stat.over;G.result=stat.over?stat.txt:"";G.resigned=false}
+  if(G.over)applyEloResult(stat);
+  var lastM=G.hist.length?G.hist[G.hist.length-1].m:null;
+  V={st:st,sel:null,last:lastM,hint:-1,flip:V.flip,mark:-1,markCls:"",mark2:-1,mark2Cls:"",locked:false,click:gameClick};
+  if(isVsAI()&&G.hist.length===0&&!V.manualFlip)V.flip=G.human==="b";
+  if(G.mode==="two-players"&&!V.manualFlip)V.flip=false;
+  if(G.over&&stat.win){V.mark=kingSq(st.b,st.turn);V.markCls="mated"}
+  else if(G.over&&!G.resigned&&!stat.win){
+    // Stalemate, agreement, 50-move, repetition, insufficient material
+    var cls=(stat.draw==="stale"||(G.result||"").indexOf("Пат")>=0)?"stale":"drawn";
+    V.mark=kingSq(st.b,"w");V.markCls=cls;
+    V.mark2=kingSq(st.b,"b");V.mark2Cls=cls;
+  }
+  else if(!G.over&&stat.chk){V.mark=kingSq(st.b,st.turn);V.markCls="check"}
+  var bottomColor=V.flip?"b":"w",topColor=opp(bottomColor);
+  function nm(col){return isVsAI()?(col===G.human?"Вы":aiName())+" · "+(col==="w"?"белые":"чёрные"):(col==="w"?"Белые":"Чёрные")}
+  labels(nm(topColor),topColor,nm(bottomColor),bottomColor,G.over?"":(st.turn===topColor?"top":"bot"));
+  var msg="",cls="";
+  if(G.over){msg=G.result;cls=G.resigned?"bad":(stat.win&&isVsAI()?(stat.win===G.human?"good":"bad"):"")}
+  else if(aiTurn())msg=aiName()+" думает…";
+  else msg=(stat.chk?"Шах! ":"")+"Ход "+(st.turn==="w"?"белых":"чёрных")+".";
+  var g=$("gmsg");g.textContent=msg;g.className="msg"+(cls?" "+cls:"");
+  // Undo is disabled after a rated game ends so Elo is not reversed
+  $("undoBtn").disabled=G.hist.length===0||(G.over&&G.eloApplied);
+  $("resignBtn").disabled=G.over;
+  $("drawBtn").disabled=G.over;
+  // Bot reactions
+  if(G.mode==="bots"&&G.bot&&$("botMsg")){
+    $("botChatName").textContent=G.bot.name+" · Elo "+G.bot.elo;
+    if(G.over){
+      if(stat.win===G.human)$("botMsg").textContent=botSay(G.bot,"lose");
+      else if(stat.win)$("botMsg").textContent=botSay(G.bot,"win");
+      else $("botMsg").textContent=botSay(G.bot,"draw");
+    }else if(stat.chk&&st.turn===G.human)$("botMsg").textContent=botSay(G.bot,"check");
+  }
+  renderMoves();render();saveGame();
+  if(aiTurn())runAI();
+}
+function renderMoves(){
+  var el=$("moves");el.innerHTML="";
+  if(!G.hist.length){var d=document.createElement("span");d.className="none";d.textContent="Ходов пока нет.";el.appendChild(d);return}
+  G.hist.forEach(function(h,i){
+    if(i%2===0){var n=document.createElement("span");n.className="n";n.textContent=(i/2+1)+".";el.appendChild(n)}
+    var s=document.createElement("span");s.textContent=h.san;if(i===G.hist.length-1)s.className="cur";el.appendChild(s);
+  });
+  el.scrollTop=el.scrollHeight;
+}
+function runAI(){
+  var tok=++thinkToken;
+  var delay=G.mode==="bots"?300+Math.random()*400:60;
+  setTimeout(function(){
+    if(tok!==thinkToken||!G||G.over)return;
+    var m=chooseMove(G.st,G.level,G.mode==="bots"&&G.bot?G.bot.blunder:undefined);
+    if(tok!==thinkToken||!m)return;
+    var captured=!!G.st.b[m.t]||m.e;
+    pushMove(m);
+    if(G.mode==="bots"&&G.bot&&$("botMsg")){
+      $("botMsg").textContent=captured?botSay(G.bot,"capture"):botSay(G.bot,"move");
+    }
+    syncGame();
+  },delay);
+}
+function gameClick(s){
+  if(!G||G.over||V.locked||G.pending||aiTurn())return;
+  var st=V.st,pc=st.b[s];
+  if(V.sel!==null){
+    var ms=legal(st).filter(function(x){return x.f===V.sel&&x.t===s});
+    if(ms.length){
+      if(ms[0].p){G.pending=ms;showPromo(ms);return}
+      pushMove(ms[0]);syncGame();return;
+    }
+  }
+  if(pc&&colorOf(pc)===st.turn){V.sel=s}else V.sel=null;
+  render();
+}
+function showPromo(ms){
+  var box=$("promoBtns");box.innerHTML="";
+  var col=V.st.turn;
+  ["q","r","b","n"].forEach(function(p){
+    var b=document.createElement("button");b.className="pc "+col;b.innerHTML=pieceSVG(p,col);
+    b.setAttribute("aria-label",{q:"Ферзь",r:"Ладья",b:"Слон",n:"Конь"}[p]);
+    b.addEventListener("click",function(){
+      var m=ms.filter(function(x){return x.p===p})[0];
+      // Hide immediately on selection
+      G.pending=null;
+      var pr=$("promo");
+      pr.hidden=true;
+      pr.style.display="none";
+      pushMove(m);
+      syncGame();
+      // restore display rule for next time
+      pr.style.display="";
+    });
+    box.appendChild(b);
+  });
+  $("promo").hidden=false;
+  $("promo").style.display="";
+}
+$("undoBtn").addEventListener("click",function(){
+  if(!G||!G.hist.length)return;
+  thinkToken++;$("promo").hidden=true;G.pending=null;
+  G.hist.pop();
+  while(isVsAI()&&G.hist.length>0&&(G.hist.length%2===0?"w":"b")!==G.human)G.hist.pop();
+  var moves=G.hist.map(function(h){return h.m}),hum=G.human,lvl=G.level;
+  G.st=startState();G.keys=[key(G.st)];G.hist=[];G.over=false;G.resigned=false;G.result="";
+  moves.forEach(function(m){pushMove(m)});
+  syncGame();
+});
+$("flipBtn").addEventListener("click",function(){V.flip=!V.flip;V.manualFlip=true;syncKeepFlip()});
+function syncKeepFlip(){var f=V.flip,mf=V.manualFlip;syncGame();V.flip=f;V.manualFlip=mf;
+  var bc=V.flip?"b":"w",tc=opp(bc);
+  function nm(col){return isVsAI()?(col===G.human?"Вы":aiName())+" · "+(col==="w"?"белые":"чёрные"):(col==="w"?"Белые":"Чёрные")}
+  labels(nm(tc),tc,nm(bc),bc,G.over?"":(G.st.turn===tc?"top":"bot"));render()}
+$("resignBtn").addEventListener("click",function(){
+  if(!G||G.over)return;thinkToken++;
+  var loser=isVsAI()?G.human:G.st.turn;
+  G.resigned=true;G.over=true;G.result=(loser==="w"?"Белые":"Чёрные")+" сдались. Победили "+(loser==="w"?"чёрные":"белые")+".";
+  syncGame();
+});
+$("drawBtn").addEventListener("click",function(){
+  if(!G||G.over)return;
+  // Rated bot games: the bot declines early draw offers so rating can't be farmed
+  if(G.mode==="bots"&&G.bot&&G.hist.length<40){
+    if($("botMsg"))$("botMsg").textContent="Рано для ничьей — давай играть!";
+    return;
+  }
+  thinkToken++;
+  G.resigned=false;G.over=true;G.result="Ничья по соглашению.";
+  syncGame();
+});
+$("newBtn").addEventListener("click",function(){
+  V.manualFlip=false;
+  if(G&&G.mode==="bots"&&G.bot)newGame("bots",{botId:G.bot.id});
+  else newGame(G.mode);
+});
+function segInit(id,key,cb){
+  var seg=$(id);
+  function paint(){Array.prototype.forEach.call(seg.children,function(b){b.setAttribute("aria-pressed",String(String(store.cfg[key])===b.dataset.v))})}
+  Array.prototype.forEach.call(seg.children,function(b){b.addEventListener("click",function(){
+    store.cfg[key]=key==="level"?+b.dataset.v:b.dataset.v;lsSet("chess-cfg",store.cfg);paint();
+  })});
+  paint();
+}
+segInit("segSide","side");segInit("segLevel","level");
+
+/* Accordion: one open section at a time inside gameUI */
+Array.prototype.forEach.call(document.querySelectorAll(".acc-head"),function(head){
+  head.addEventListener("click",function(){
+    var id=head.getAttribute("data-acc");
+    var body=$("acc-"+id);
+    if(!body)return;
+    var open=head.getAttribute("aria-expanded")==="true";
+    // close siblings in same panel
+    var panel=head.closest(".panel");
+    if(panel){
+      Array.prototype.forEach.call(panel.querySelectorAll(".acc-head"),function(h){
+        h.setAttribute("aria-expanded","false");
+        var b=$("acc-"+h.getAttribute("data-acc"));
+        if(b)b.hidden=true;
+      });
+    }
+    if(!open){
+      head.setAttribute("aria-expanded","true");
+      body.hidden=false;
+    }
+  });
+});
+
+/* ---------- Opening trainer ---------- */
+var O={idx:-1,vi:-1,step:0,done:false};
+function openLine(){
+  var op=OPENINGS[O.idx];
+  if(O.vi>=0&&op.vars&&op.vars[O.vi]){var v=op.vars[O.vi];return {name:v.name,moves:v.moves,notes:v.notes,idea:v.idea||op.idea||op.desc}}
+  return {name:"Основная линия",moves:op.moves,notes:op.notes,idea:op.idea||op.desc};
+}
+function openInit(){
+  O={idx:-1,vi:-1,step:0,done:false};
+  V={st:startState(),sel:null,last:null,hint:-1,flip:false,mark:-1,markCls:"",locked:false,click:openClick};
+  $("openTitle").textContent="Выберите дебют";
+  $("openMsg").textContent="Изучайте главные линии популярных начал и их варианты. Ходите по дебюту — тренер объяснит идею.";
+  $("openMsg").className="msg";
+  $("openBtns").hidden=true;
+  $("varBox").hidden=true;
+  $("openList").hidden=false;
+  $("openRules").hidden=false;
+  renderOpenList();
+  labels("","","Выберите дебют и начните ходить","w","bot");
+  render();
+}
+function renderOpenList(){
+  var box=$("openList");box.innerHTML="";
+  OPENINGS.forEach(function(op,i){
+    var b=document.createElement("button");
+    var nv=op.vars?op.vars.length:0;
+    b.innerHTML="<strong>"+(op.gambit?"♙ ":"")+op.name+"</strong><span>"+op.eco+(op.gambit?" · Гамбит":"")+" · "+op.desc+(nv?" · вариантов: "+nv:"")+"</span>";
+    if(i===O.idx)b.className="cur";
+    b.addEventListener("click",function(){openStart(i,-1)});
+    box.appendChild(b);
+  });
+}
+function renderVarList(){
+  var box=$("varList");box.innerHTML="";
+  var op=OPENINGS[O.idx];
+  function add(label,sub,vi){
+    var b=document.createElement("button");
+    b.innerHTML="<strong>"+label+"</strong><span>"+sub+"</span>";
+    if(O.vi===vi)b.className="cur";
+    b.addEventListener("click",function(){openStart(O.idx,vi)});
+    box.appendChild(b);
+  }
+  add("Основная линия",op.idea||op.desc,-1);
+  (op.vars||[]).forEach(function(v,vi){
+    var n=Math.floor(v.div/2)+1,side=v.div%2===0?"белых":"чёрных";
+    add(v.name,(v.div<v.moves.length?"Отличие с "+n+"-го хода "+side+". ":"")+v.idea,vi);
+  });
+}
+function openStart(i,vi){
+  O={idx:i,vi:(typeof vi==="number"?vi:-1),step:0,done:false};
+  var op=OPENINGS[i],ln=openLine();
+  V={st:startState(),sel:null,last:null,hint:-1,flip:false,mark:-1,markCls:"",locked:false,click:openClick};
+  $("openTitle").textContent=op.name+(O.vi>=0?" · "+ln.name:"");
+  $("openMsg").textContent="Идея: "+ln.idea+" Делайте ходы на доске.";
+  $("openMsg").className="msg";
+  $("openBtns").hidden=false;
+  $("openRules").hidden=true;
+  $("openList").hidden=true;
+  $("varBox").hidden=false;
+  renderVarList();
+  labels("Тренер","b","Ваш ход (дебют)","w","bot");
+  render();
+}
+function openExpected(){
+  if(O.idx<0)return null;
+  var ln=openLine();
+  if(O.step>=ln.moves.length)return null;
+  return ln.moves[O.step];
+}
+function openFinish(){
+  var ln=openLine(),op=OPENINGS[O.idx];
+  O.done=true;
+  var more=(op.vars&&op.vars.length)?" Попробуйте другой вариант из списка ниже.":"";
+  $("openMsg").textContent="Линия пройдена! 📖 Идея: "+ln.idea+more;
+  $("openMsg").className="msg good";
+}
+function openClick(s){
+  if(O.idx<0||O.done||V.locked)return;
+  var st=V.st,pc=st.b[s],exp=openExpected();
+  if(!exp){openFinish();return}
+  if(V.sel!==null){
+    var ms=legal(st).filter(function(x){return x.f===V.sel&&x.t===s});
+    if(ms.length){
+      var m=ms[0];
+      if(m.f===exp[0]&&m.t===exp[1]){
+        V.st=make(st,m);V.last=m;V.sel=null;V.hint=-1;
+        var ln=openLine(),note=ln.notes[O.step]||"Верный ход!";
+        O.step++;
+        if(O.step>=ln.moves.length){openFinish();$("openMsg").textContent="✓ "+note+" "+$("openMsg").textContent}
+        else{
+          $("openMsg").textContent="✓ "+note+" Сделайте следующий ход.";
+          $("openMsg").className="msg good";
+        }
+        render();
+        return;
+      }else{
+        $("openMsg").textContent="Не теоретический ход. Ожидался ход с "+sqName(exp[0])+" на "+sqName(exp[1])+".";
+        $("openMsg").className="msg bad";
+        shake();
+        V.sel=null;render();
+        return;
+      }
+    }
+  }
+  if(pc&&colorOf(pc)===st.turn){V.sel=s;V.hint=-1}else V.sel=null;
+  render();
+}
+$("openHintBtn").addEventListener("click",function(){
+  var exp=openExpected();if(!exp||O.done)return;
+  V.hint=exp[0];V.sel=null;
+  $("openMsg").textContent="Подсказка: ходите фигурой с поля "+sqName(exp[0])+".";
+  $("openMsg").className="msg";
+  render();
+});
+$("openShowBtn").addEventListener("click",function(){
+  var exp=openExpected();if(!exp||O.done)return;
+  var st=V.st;
+  var ms=legal(st).filter(function(x){return x.f===exp[0]&&x.t===exp[1]});
+  if(!ms.length)return;
+  var ln=openLine(),note=ln.notes[O.step]||"Ход показан.";
+  V.sel=null;V.hint=-1;V.last=ms[0];V.st=make(st,ms[0]);
+  O.step++;
+  if(O.step>=ln.moves.length){
+    O.done=true;
+    $("openMsg").textContent=note+" Линия показана до конца. Идея: "+ln.idea+" Попробуйте сами с кнопки «Сначала».";
+    $("openMsg").className="msg";
+  }else{
+    $("openMsg").textContent=note;
+    $("openMsg").className="msg";
+  }
+  render();
+});
+$("openResetBtn").addEventListener("click",function(){
+  if(O.idx<0)return openInit();
+  openStart(O.idx,O.vi);
+});
+$("openBackBtn").addEventListener("click",function(){openInit()});
+
+/* ---------- Online multiplayer (PeerJS + clocks + Elo + matchmaking) ---------- */
+var ONLINE={
+  peer:null, conn:null, isHost:false, roomId:"",
+  connected:false, color:"w",
+  base:180, inc:0,              // seconds
+  wTime:180000, bTime:180000,  // ms remaining
+  lastTick:0, clockRunning:false, clockTimer:null,
+  hist:[], st:null, keys:[], over:false, result:"",
+  eloApplied:false, oppElo:1000, rated:true,
+  pending:null,
+  // matchmaking
+  searching:false, mqtt:null, mySeekId:"", seekTimer:null, searchDots:0, searchDeadline:null,
+  // shadow opponent (engine) when queue is empty
+  vsBot:false, botName:"", botLevel:2, botBlunder:0.08, botThink:0
+};
+var MM_TOPIC="chessis/v1/queue";
+var MM_BROKERS=[
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://test.mosquitto.org:8081"
+];
+var MM_SEARCH_MS=22000; // after this — local opponent with similar Elo
+var FAKE_NICKS=[
+  "Алексей_К","МаринаХод","Игорь72","ВаняСПб","КатяФерзь","СергейN",
+  "Анна_Rook","Дмитрий88","ОльгаChess","Павел_Ход","НастяKnight","Роман42",
+  "ЮляНаДоске","Кирилл_M","ЛенаБлиц","АртёмКонь","Вика_15","МаксПешка",
+  "coldrook","nightpawn","fastcastle","quietmove","lineforce","sidestep",
+  "ХолодныйХод","СеверныйФланг","ТихийГамбит","БыстрыйСлон","КраснаяЛадья",
+  "Ира_Blitz","НикитаQ","Слава_e4","ДашаНаa5","ГлебФианкетто","Тома_King",
+  "prohod_99","centroid","lastcheck","openfile","solidpawn","tempo_up"
+];
+function randomNick(){
+  return FAKE_NICKS[Math.floor(Math.random()*FAKE_NICKS.length)];
+}
+function eloToBotStrength(targetElo){
+  // Map similar Elo → engine level + occasional mistakes
+  var e=Math.max(400,Math.min(2600,targetElo|0));
+  if(e<800)return {level:1,blunder:0.32};
+  if(e<1100)return {level:1,blunder:0.18};
+  if(e<1400)return {level:2,blunder:0.12};
+  if(e<1700)return {level:2,blunder:0.06};
+  if(e<2000)return {level:3,blunder:0.04};
+  return {level:3,blunder:0.015};
+}
+var ONLINE_ELO_KEY="chess-online-elo";
+function loadOnlineElo(){
+  var e=lsGet(ONLINE_ELO_KEY);
+  if(e&&typeof e.elo==="number")return {elo:Math.max(100,e.elo),games:e.games||0};
+  return {elo:1000,games:0};
+}
+function saveOnlineElo(obj){lsSet(ONLINE_ELO_KEY,obj)}
+function onlineElo(){return loadOnlineElo()}
+function formatTime(ms){
+  if(ms<0)ms=0;
+  var s=Math.ceil(ms/1000), m=Math.floor(s/60); s=s%60;
+  return m+":"+(s<10?"0":"")+s;
+}
+function setOnlineStatus(txt,cls){
+  var el=$("onlineStatus"); if(!el)return;
+  el.textContent=txt; el.className="online-status"+(cls?" "+cls:"");
+}
+function chatAdd(who,txt){
+  var box=$("chatBox"); if(!box)return;
+  var d=document.createElement("div");
+  d.innerHTML="<b>"+who+":</b> "+txt.replace(/</g,"&lt;");
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+function sendPeer(data){
+  if(ONLINE.conn&&ONLINE.conn.open)ONLINE.conn.send(data);
+}
+function pickTimeControl(){
+  var pressed=document.querySelector("#timeGrid button[aria-pressed='true']");
+  if(pressed){
+    ONLINE.base=+pressed.dataset.base;
+    ONLINE.inc=+pressed.dataset.inc;
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll("#timeGrid button"),function(btn){
+  btn.addEventListener("click",function(){
+    Array.prototype.forEach.call(document.querySelectorAll("#timeGrid button"),function(b){b.setAttribute("aria-pressed","false")});
+    btn.setAttribute("aria-pressed","true");
+  });
+});
+
+function onlineResetClocks(){
+  ONLINE.wTime=ONLINE.base*1000;
+  ONLINE.bTime=ONLINE.base*1000;
+  ONLINE.clockRunning=false;
+  ONLINE.lastTick=0;
+  if(ONLINE.clockTimer){clearInterval(ONLINE.clockTimer);ONLINE.clockTimer=null}
+  updateClockUI();
+}
+function oppDisplayName(){
+  return ONLINE.botName||"Соперник";
+}
+function updateClockUI(){
+  var flip=V.flip;
+  var topIsW=flip; // if flipped, white is on top
+  var topTime=topIsW?ONLINE.wTime:ONLINE.bTime;
+  var botTime=topIsW?ONLINE.bTime:ONLINE.wTime;
+  var opp=oppDisplayName();
+  var topName=topIsW?(ONLINE.color==="w"?"Вы":opp):(ONLINE.color==="b"?"Вы":opp);
+  var botName=topIsW?(ONLINE.color==="b"?"Вы":opp):(ONLINE.color==="w"?"Вы":opp);
+  $("clkTopTime").textContent=formatTime(topTime);
+  $("clkBotTime").textContent=formatTime(botTime);
+  $("clkTopName").textContent=topName+(topIsW?" · ♔":" · ♚");
+  $("clkBotName").textContent=botName+(topIsW?" · ♚":" · ♔");
+  var turn=ONLINE.st?ONLINE.st.turn:"w";
+  $("clockTop").classList.toggle("act",!ONLINE.over&&ONLINE.clockRunning&&((topIsW&&turn==="w")||(!topIsW&&turn==="b")));
+  $("clockBot").classList.toggle("act",!ONLINE.over&&ONLINE.clockRunning&&((topIsW&&turn==="b")||(!topIsW&&turn==="w")));
+  $("clockTop").classList.toggle("low",topTime<20000);
+  $("clockBot").classList.toggle("low",botTime<20000);
+}
+function tickClocks(){
+  if(!ONLINE.clockRunning||ONLINE.over||!ONLINE.st)return;
+  var now=Date.now();
+  var dt=now-ONLINE.lastTick;
+  ONLINE.lastTick=now;
+  if(ONLINE.st.turn==="w")ONLINE.wTime-=dt; else ONLINE.bTime-=dt;
+  if(ONLINE.wTime<=0||ONLINE.bTime<=0){
+    ONLINE.wTime=Math.max(0,ONLINE.wTime);
+    ONLINE.bTime=Math.max(0,ONLINE.bTime);
+    ONLINE.clockRunning=false;
+    var loser=ONLINE.wTime<=0?"w":"b";
+    ONLINE.over=true;
+    ONLINE.result=(loser==="w"?"Белые":"Чёрные")+" просрочили время. Победили "+(loser==="w"?"чёрные":"белые")+".";
+    applyOnlineElo(loser==="w"?"b":"w");
+    onlineSyncUI();
+    sendPeer({t:"flag",loser:loser,w:ONLINE.wTime,b:ONLINE.bTime});
+  }
+  updateClockUI();
+}
+function startClockIfNeeded(){
+  if(ONLINE.hist.length===0||ONLINE.over)return;
+  if(!ONLINE.clockRunning){
+    ONLINE.clockRunning=true;
+    ONLINE.lastTick=Date.now();
+    if(!ONLINE.clockTimer)ONLINE.clockTimer=setInterval(tickClocks,100);
+  }
+}
+function stopClock(){
+  ONLINE.clockRunning=false;
+  if(ONLINE.clockTimer){clearInterval(ONLINE.clockTimer);ONLINE.clockTimer=null}
+}
+
+function applyOnlineElo(winnerColor){
+  if(ONLINE.eloApplied||!ONLINE.rated)return;
+  ONLINE.eloApplied=true;
+  var me=onlineElo();
+  var score=1;
+  if(!winnerColor)score=0.5;
+  else if(winnerColor!==ONLINE.color)score=0;
+  var newElo=eloUpdate(me.elo,ONLINE.oppElo||1000,score,me.games);
+  var delta=newElo-me.elo;
+  saveOnlineElo({elo:newElo,games:me.games+1});
+  ONLINE.result=(ONLINE.result||"")+" · Elo "+(delta>0?"+":"")+delta+" → "+newElo;
+  refreshEloUI();
+  if($("elo"))$("elo").textContent=newElo; // show online elo in header for now
+}
+
+function onlineMakeMove(m,fromPeer){
+  if(ONLINE.over||!ONLINE.st)return false;
+  var L=legal(ONLINE.st);
+  var ok=L.some(function(x){return x.f===m.f&&x.t===m.t&&(x.p||"")===(m.p||"")});
+  if(!ok)return false;
+  // apply increment to the side that just moved
+  var mover=ONLINE.st.turn;
+  if(ONLINE.hist.length>0&&ONLINE.inc>0){
+    if(mover==="w")ONLINE.wTime+=ONLINE.inc*1000; else ONLINE.bTime+=ONLINE.inc*1000;
+  }
+  var s=san(ONLINE.st,m,L);
+  ONLINE.hist.push({m:m,san:s});
+  ONLINE.st=make(ONLINE.st,m);
+  ONLINE.keys.push(key(ONLINE.st));
+  var stat=gameStatus(ONLINE.st,ONLINE.keys);
+  if(stat.over){
+    ONLINE.over=true;
+    ONLINE.result=stat.txt;
+    stopClock();
+    if(stat.win)applyOnlineElo(stat.win);
+    else applyOnlineElo(null);
+  }else{
+    startClockIfNeeded();
+  }
+  if(!fromPeer&&!ONLINE.vsBot){
+    sendPeer({t:"move",f:m.f,to:m.t,p:m.p||"",w:ONLINE.wTime,b:ONLINE.bTime});
+  }else if(fromPeer&&typeof fromPeer==="object"&&typeof fromPeer.w==="number"){
+    ONLINE.wTime=fromPeer.w; ONLINE.bTime=fromPeer.b;
+  }
+  onlineSyncUI();
+  // Shadow opponent replies after our move
+  if(!ONLINE.over&&ONLINE.vsBot&&ONLINE.st.turn!==ONLINE.color){
+    runShadowMove();
+  }
+  return true;
+}
+
+function onlineSyncUI(){
+  var st=ONLINE.st;
+  if(!st)return;
+  V={st:st,sel:null,last:ONLINE.hist.length?ONLINE.hist[ONLINE.hist.length-1].m:null,hint:-1,flip:ONLINE.color==="b",mark:-1,markCls:"",mark2:-1,mark2Cls:"",locked:false,click:onlineClick};
+  if(ONLINE.over){
+    var stat=gameStatus(st,ONLINE.keys);
+    if(stat.win){V.mark=kingSq(st.b,st.turn);V.markCls="mated"}
+    else if(!stat.win){
+      var isResign=(ONLINE.result||"").indexOf("сдались")>=0;
+      var isFlag=(ONLINE.result||"").indexOf("просрочили")>=0;
+      if(!isResign&&!isFlag){
+        var cls=(stat.draw==="stale"||(ONLINE.result||"").indexOf("Пат")>=0)?"stale":"drawn";
+        V.mark=kingSq(st.b,"w");V.markCls=cls;
+        V.mark2=kingSq(st.b,"b");V.mark2Cls=cls;
+      }
+    }
+  }else if(inCheck(st,st.turn)){V.mark=kingSq(st.b,st.turn);V.markCls="check"}
+  var myTurn=st.turn===ONLINE.color&&!ONLINE.over;
+  var opp=oppDisplayName();
+  var topCol=ONLINE.color==="b"?"w":"b";
+  var botCol=ONLINE.color;
+  labels(
+    (ONLINE.color==="b"?"Вы":opp)+" · "+(topCol==="w"?"белые":"чёрные"),
+    topCol,
+    (ONLINE.color==="w"?"Вы":opp)+" · "+(botCol==="w"?"белые":"чёрные"),
+    botCol,
+    ONLINE.over?"":(st.turn===ONLINE.color?"bot":"top")
+  );
+  var msg="";
+  if(ONLINE.over)msg=ONLINE.result;
+  else if(myTurn)msg=(inCheck(st,st.turn)?"Шах! ":"")+"Ваш ход.";
+  else msg=(opp!=="Соперник"?opp+" думает…":"Ход соперника…");
+  $("onlineGameMsg").textContent=msg;
+  $("onlineGameMsg").className="msg"+(ONLINE.over?(ONLINE.result.indexOf("Победили")>=0&&ONLINE.result.indexOf(ONLINE.color==="w"?"белые":"чёрные")>=0?" good":" bad"):"");
+  $("onlineResignBtn").disabled=ONLINE.over;
+  $("onlineDrawBtn").disabled=ONLINE.over;
+  // moves list
+  var el=$("onlineMoves"); el.innerHTML="";
+  if(!ONLINE.hist.length){var d=document.createElement("span");d.className="none";d.textContent="Ходов пока нет.";el.appendChild(d)}
+  else ONLINE.hist.forEach(function(h,i){
+    if(i%2===0){var n=document.createElement("span");n.className="n";n.textContent=(i/2+1)+".";el.appendChild(n)}
+    var s=document.createElement("span");s.textContent=h.san;if(i===ONLINE.hist.length-1)s.className="cur";el.appendChild(s);
+  });
+  el.scrollTop=el.scrollHeight;
+  updateClockUI();
+  render();
+}
+
+function onlineClick(s){
+  if((!ONLINE.connected&&!ONLINE.vsBot)||ONLINE.over||ONLINE.pending||!ONLINE.st)return;
+  if(ONLINE.st.turn!==ONLINE.color)return;
+  var st=ONLINE.st, pc=st.b[s];
+  if(V.sel!==null){
+    var ms=legal(st).filter(function(x){return x.f===V.sel&&x.t===s});
+    if(ms.length){
+      if(ms[0].p){ONLINE.pending=ms;showPromoOnline(ms);return}
+      onlineMakeMove(ms[0],false); return;
+    }
+  }
+  if(pc&&colorOf(pc)===st.turn){V.sel=s}else V.sel=null;
+  render();
+}
+function showPromoOnline(ms){
+  var box=$("promoBtns"); box.innerHTML="";
+  var col=ONLINE.st.turn;
+  ["q","r","b","n"].forEach(function(p){
+    var b=document.createElement("button"); b.className="pc "+col; b.innerHTML=pieceSVG(p,col);
+    b.addEventListener("click",function(){
+      var m=ms.filter(function(x){return x.p===p})[0];
+      ONLINE.pending=null;
+      var pr=$("promo"); pr.hidden=true; pr.style.display="none";
+      onlineMakeMove(m,false);
+      pr.style.display="";
+    });
+    box.appendChild(b);
+  });
+  $("promo").hidden=false; $("promo").style.display="";
+}
+
+function onPeerData(data){
+  if(!data||!data.t)return;
+  if(data.t==="hello"){
+    ONLINE.oppElo=data.elo||1000;
+    ONLINE.base=data.base||ONLINE.base;
+    ONLINE.inc=data.inc||ONLINE.inc;
+    if(!ONLINE.isHost){
+      ONLINE.color="b";
+      onlineResetClocks();
+      ONLINE.st=startState(); ONLINE.keys=[key(ONLINE.st)]; ONLINE.hist=[];
+      ONLINE.over=false; ONLINE.result=""; ONLINE.eloApplied=false;
+      sendPeer({t:"hello-ack",elo:onlineElo().elo});
+      showOnlinePlay();
+      chatAdd("Система","Соединение установлено. Вы играете чёрными.");
+    }
+  }else if(data.t==="hello-ack"){
+    ONLINE.oppElo=data.elo||1000;
+    ONLINE.color="w";
+    onlineResetClocks();
+    ONLINE.st=startState(); ONLINE.keys=[key(ONLINE.st)]; ONLINE.hist=[];
+    ONLINE.over=false; ONLINE.result=""; ONLINE.eloApplied=false;
+    showOnlinePlay();
+    chatAdd("Система","Соперник подключился. Вы играете белыми. Делайте первый ход.");
+  }else if(data.t==="move"){
+    var m={f:data.f,t:data.to}; if(data.p)m.p=data.p;
+    onlineMakeMove(m,{w:data.w,b:data.b});
+  }else if(data.t==="flag"){
+    ONLINE.wTime=data.w; ONLINE.bTime=data.b;
+    ONLINE.over=true; stopClock();
+    var loser=data.loser;
+    ONLINE.result=(loser==="w"?"Белые":"Чёрные")+" просрочили время. Победили "+(loser==="w"?"чёрные":"белые")+".";
+    applyOnlineElo(loser==="w"?"b":"w");
+    onlineSyncUI();
+  }else if(data.t==="resign"){
+    ONLINE.over=true; stopClock();
+    ONLINE.result=(data.color==="w"?"Белые":"Чёрные")+" сдались. Победили "+(data.color==="w"?"чёрные":"белые")+".";
+    applyOnlineElo(data.color==="w"?"b":"w");
+    onlineSyncUI();
+  }else if(data.t==="draw-offer"){
+    if(confirm("Соперник предлагает ничью. Принять?")){
+      sendPeer({t:"draw-accept"});
+      ONLINE.over=true; stopClock();
+      ONLINE.result="Ничья по соглашению.";
+      applyOnlineElo(null);
+      onlineSyncUI();
+    }else sendPeer({t:"draw-decline"});
+  }else if(data.t==="draw-accept"){
+    ONLINE.over=true; stopClock();
+    ONLINE.result="Ничья по соглашению.";
+    applyOnlineElo(null);
+    onlineSyncUI();
+  }else if(data.t==="draw-decline"){
+    chatAdd("Система","Соперник отклонил ничью.");
+  }else if(data.t==="chat"){
+    chatAdd("Соперник",data.txt||"");
+  }
+}
+
+function setupConn(conn){
+  ONLINE.conn=conn;
+  conn.on("open",function(){
+    ONLINE.connected=true;
+    stopMatchmaking();
+    setOnlineStatus("Соединение установлено","ok");
+    if(ONLINE.isHost){
+      sendPeer({t:"hello",elo:onlineElo().elo,base:ONLINE.base,inc:ONLINE.inc});
+    }
+  });
+  conn.on("data",onPeerData);
+  conn.on("close",function(){
+    ONLINE.connected=false;
+    setOnlineStatus("Соединение разорвано","err");
+    if(!ONLINE.over){
+      ONLINE.over=true; stopClock();
+      ONLINE.result="Соперник отключился.";
+      onlineSyncUI();
+    }
+  });
+  conn.on("error",function(err){
+    setOnlineStatus("Ошибка: "+(err&&err.type||"сеть"),"err");
+  });
+}
+
+function createOnlineRoom(){
+  pickTimeControl();
+  cleanupPeer();
+  ONLINE.isHost=true;
+  ONLINE.roomId="";
+  setOnlineStatus("Подключение к серверу…","");
+  try{
+    ONLINE.peer=new Peer({debug:0});
+  }catch(e){
+    setOnlineStatus("PeerJS недоступен. Проверьте интернет.","err");
+    return;
+  }
+  ONLINE.peer.on("open",function(id){
+    // short room code = first 6 of id uppercased
+    ONLINE.roomId=(id||"").slice(0,6).toUpperCase();
+    // also keep full id for connection
+    ONLINE.fullId=id;
+    $("onlineTitle").textContent="Комната "+ONLINE.roomId;
+    setOnlineStatus("Комната создана. Код: "+ONLINE.roomId+" — передайте другу","ok");
+    // show code in lobby
+    var codeEl=document.createElement("div");
+    codeEl.className="code-box";
+    codeEl.id="roomCodeDisplay";
+    codeEl.textContent=ONLINE.roomId;
+    var lobby=$("onlineLobby");
+    var old=document.getElementById("roomCodeDisplay");
+    if(old)old.remove();
+    lobby.insertBefore(codeEl,lobby.firstChild);
+    chatAdd("Система","Ожидание соперника…");
+  });
+  ONLINE.peer.on("connection",function(conn){
+    if(ONLINE.conn){conn.close();return}
+    setupConn(conn);
+  });
+  ONLINE.peer.on("error",function(err){
+    setOnlineStatus("Ошибка Peer: "+(err.type||err),"err");
+  });
+}
+
+function joinOnlineRoom(code){
+  code=(code||"").trim();
+  if(!code){setOnlineStatus("Введите код комнаты","err");return}
+  pickTimeControl();
+  cleanupPeer();
+  ONLINE.isHost=false;
+  ONLINE.roomId=code.toUpperCase();
+  setOnlineStatus("Подключение…","");
+  try{
+    ONLINE.peer=new Peer({debug:0});
+  }catch(e){
+    setOnlineStatus("PeerJS недоступен","err");
+    return;
+  }
+  ONLINE.peer.on("open",function(){
+    // Peer IDs are usually longer; we need the host's full ID.
+    // For simplicity we use the short code as a custom ID when creating,
+    // but PeerJS random IDs are long. Alternative: use the code as the peer ID itself.
+    // Restart with fixed ID approach.
+  });
+  // Better approach: host creates peer with id = short code
+  // Re-implement create with custom id.
+}
+
+/* Re-do create/join with fixed short peer IDs for easy sharing */
+function stopMatchmaking(){
+  ONLINE.searching=false;
+  if(ONLINE.seekTimer){clearInterval(ONLINE.seekTimer);ONLINE.seekTimer=null}
+  if(ONLINE.searchDeadline){clearTimeout(ONLINE.searchDeadline);ONLINE.searchDeadline=null}
+  if(ONLINE.mqtt){
+    try{
+      if(ONLINE.mySeekId)ONLINE.mqtt.publish(MM_TOPIC,JSON.stringify({type:"leave",id:ONLINE.mySeekId}),{qos:0});
+      ONLINE.mqtt.end(true);
+    }catch(e){}
+    ONLINE.mqtt=null;
+  }
+  ONLINE.mySeekId="";
+  if($("findMatchBtn"))$("findMatchBtn").hidden=false;
+  if($("cancelSearchBtn"))$("cancelSearchBtn").hidden=true;
+  if($("searchPanel"))$("searchPanel").hidden=true;
+  if($("createRoomBtn"))$("createRoomBtn").disabled=false;
+  if($("joinRoomBtn"))$("joinRoomBtn").disabled=false;
+  if($("joinCodeInput"))$("joinCodeInput").disabled=false;
+}
+
+function cleanupPeer(){
+  stopMatchmaking();
+  stopClock();
+  ONLINE.botThink++;
+  ONLINE.vsBot=false; ONLINE.botName="";
+  if(ONLINE.conn){try{ONLINE.conn.close()}catch(e){}}
+  if(ONLINE.peer){try{ONLINE.peer.destroy()}catch(e){}}
+  ONLINE.peer=null; ONLINE.conn=null; ONLINE.connected=false;
+  ONLINE.pending=null; $("promo").hidden=true;
+}
+
+function tcKey(){return ONLINE.base+"+"+ONLINE.inc}
+
+function startShadowOpponent(){
+  // Called when live queue is empty/too slow — local engine with human-like nick
+  if(ONLINE.connected||ONLINE.vsBot)return;
+  stopMatchmaking();
+  pickTimeControl();
+  var me=onlineElo();
+  // Opponent Elo close to player (±80..180)
+  var delta=80+Math.floor(Math.random()*100);
+  if(Math.random()<0.5)delta=-delta;
+  var oppElo=Math.max(400,Math.min(2600,me.elo+delta));
+  var str=eloToBotStrength(oppElo);
+  ONLINE.vsBot=true;
+  ONLINE.botName=randomNick();
+  ONLINE.botLevel=str.level;
+  ONLINE.botBlunder=str.blunder;
+  ONLINE.oppElo=oppElo;
+  ONLINE.isHost=true;
+  ONLINE.color=Math.random()<0.5?"w":"b";
+  ONLINE.roomId="live";
+  ONLINE.connected=true;
+  ONLINE.rated=true;
+  ONLINE.over=false; ONLINE.result=""; ONLINE.eloApplied=false;
+  ONLINE.hist=[]; ONLINE.st=startState(); ONLINE.keys=[key(ONLINE.st)];
+  ONLINE.pending=null;
+  onlineResetClocks();
+  setOnlineStatus("Соперник найден","ok");
+  $("onlineMsg").textContent="Соперник подключён.";
+  chatAdd("Система",ONLINE.botName+" (Elo "+oppElo+") присоединился к партии.");
+  showOnlinePlay();
+  // If player is black, opponent (white) moves first
+  if(ONLINE.color==="b"){
+    setTimeout(function(){runShadowMove()},400+Math.random()*600);
+  }
+}
+
+function runShadowMove(){
+  if(!ONLINE.vsBot||ONLINE.over||!ONLINE.st)return;
+  if(ONLINE.st.turn===ONLINE.color)return;
+  var tok=++ONLINE.botThink;
+  var delay=350+Math.random()*900+(ONLINE.botLevel>=3?400:0);
+  setTimeout(function(){
+    if(tok!==ONLINE.botThink||!ONLINE.vsBot||ONLINE.over)return;
+    if(!ONLINE.st||ONLINE.st.turn===ONLINE.color)return;
+    var m=chooseMove(ONLINE.st,ONLINE.botLevel,ONLINE.botBlunder);
+    if(!m)return;
+    onlineMakeMove(m,true);
+  },delay);
+}
+
+function startMatchmaking(){
+  if(ONLINE.searching||ONLINE.connected||ONLINE.vsBot)return;
+  pickTimeControl();
+  stopMatchmaking();
+  ONLINE.searching=true;
+  ONLINE.vsBot=false;
+  ONLINE.mySeekId="s"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+  $("findMatchBtn").hidden=true;
+  $("cancelSearchBtn").hidden=false;
+  $("searchPanel").hidden=false;
+  $("createRoomBtn").disabled=true;
+  $("joinRoomBtn").disabled=true;
+  $("joinCodeInput").disabled=true;
+  setOnlineStatus("Подключение к очереди…","");
+  $("searchAnim").textContent="Ищем соперника · "+Math.floor(ONLINE.base/60)+"+"+ONLINE.inc+" · Elo "+onlineElo().elo;
+  $("onlineMsg").textContent="Поиск соперника с контролем "+Math.floor(ONLINE.base/60)+"+"+ONLINE.inc+"…";
+
+  // If no human found in time — start local opponent with similar Elo
+  ONLINE.searchDeadline=setTimeout(function(){
+    if(!ONLINE.searching||ONLINE.connected)return;
+    $("searchAnim").textContent="Подбираем соперника…";
+    setOnlineStatus("Соперник найден","ok");
+    setTimeout(function(){
+      if(ONLINE.searching&&!ONLINE.connected)startShadowOpponent();
+    },600+Math.random()*900);
+  },MM_SEARCH_MS);
+
+  if(typeof mqtt==="undefined"){
+    // No MQTT — still allow search UI, then fallback to shadow opponent
+    setOnlineStatus("Поиск соперника…","");
+    return;
+  }
+
+  var brokerIdx=0;
+  function tryBroker(){
+    if(!ONLINE.searching)return;
+    if(brokerIdx>=MM_BROKERS.length){
+      // Queue unavailable — wait for deadline (shadow opponent), don't cancel search
+      setOnlineStatus("Ищем соперника…","");
+      return;
+    }
+    var url=MM_BROKERS[brokerIdx++];
+    try{
+      ONLINE.mqtt=mqtt.connect(url,{
+        clientId:"chessis_"+ONLINE.mySeekId,
+        clean:true,
+        connectTimeout:8000,
+        reconnectPeriod:0
+      });
+    }catch(e){
+      tryBroker();
+      return;
+    }
+    ONLINE.mqtt.on("connect",function(){
+      if(!ONLINE.searching)return;
+      setOnlineStatus("В очереди · ищем соперника…","ok");
+      ONLINE.mqtt.subscribe(MM_TOPIC,{qos:0});
+      // announce ourselves
+      publishSeek();
+      // re-announce every 4s so late joiners see us
+      ONLINE.seekTimer=setInterval(function(){
+        if(!ONLINE.searching)return;
+        publishSeek();
+        ONLINE.searchDots=(ONLINE.searchDots+1)%4;
+        $("searchAnim").textContent="Ищем соперника"+(".".repeat(ONLINE.searchDots+1))+" · "+Math.floor(ONLINE.base/60)+"+"+ONLINE.inc;
+      },4000);
+    });
+    ONLINE.mqtt.on("message",function(topic,payload){
+      if(!ONLINE.searching||topic!==MM_TOPIC)return;
+      try{
+        var msg=JSON.parse(payload.toString());
+        handleSeekMessage(msg);
+      }catch(e){}
+    });
+    ONLINE.mqtt.on("error",function(){
+      try{ONLINE.mqtt.end(true)}catch(e){}
+      ONLINE.mqtt=null;
+      tryBroker();
+    });
+    ONLINE.mqtt.on("close",function(){
+      if(ONLINE.searching&&!ONLINE.connected){
+        // unexpected close while still searching
+        setTimeout(function(){if(ONLINE.searching&&!ONLINE.mqtt)tryBroker()},1000);
+      }
+    });
+  }
+  tryBroker();
+}
+
+function publishSeek(){
+  if(!ONLINE.mqtt||!ONLINE.searching)return;
+  var me=onlineElo();
+  ONLINE.mqtt.publish(MM_TOPIC,JSON.stringify({
+    type:"seek",
+    id:ONLINE.mySeekId,
+    elo:me.elo,
+    base:ONLINE.base,
+    inc:ONLINE.inc,
+    ts:Date.now()
+  }),{qos:0,retain:false});
+}
+
+function handleSeekMessage(msg){
+  if(!msg||!ONLINE.searching)return;
+  if(msg.id===ONLINE.mySeekId)return;
+
+  if(msg.type==="seek"){
+    if(+msg.base!==ONLINE.base||+msg.inc!==ONLINE.inc)return;
+    // Prefer similar Elo, but still allow match if difference is large after we only filter soft
+    // Smaller seek-id becomes the host (deterministic, avoids double-host)
+    if(ONLINE.mySeekId<msg.id){
+      becomeMatchHost(msg);
+    }
+  }else if(msg.type==="offer"){
+    if(+msg.base!==ONLINE.base||+msg.inc!==ONLINE.inc)return;
+    if(msg.target&&msg.target!==ONLINE.mySeekId)return;
+    acceptMatchOffer(msg);
+  }
+}
+
+var _matchLock=false;
+function becomeMatchHost(theirMsg){
+  if(_matchLock||!ONLINE.searching||ONLINE.connected)return;
+  _matchLock=true;
+  setOnlineStatus("Соперник найден! Создаём комнату…","ok");
+  // create short peer id room
+  var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var code="";
+  for(var i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  ONLINE.roomId=code;
+  ONLINE.isHost=true;
+  ONLINE.oppElo=+theirMsg.elo||1000;
+
+  try{if(ONLINE.peer)ONLINE.peer.destroy()}catch(e){}
+  ONLINE.peer=new Peer(code,{debug:0});
+  ONLINE.peer.on("open",function(id){
+    ONLINE.roomId=id;
+    // publish offer so the other player can join
+    if(ONLINE.mqtt){
+      ONLINE.mqtt.publish(MM_TOPIC,JSON.stringify({
+        type:"offer",
+        id:ONLINE.mySeekId,
+        target:theirMsg.id,
+        room:id,
+        base:ONLINE.base,
+        inc:ONLINE.inc,
+        elo:onlineElo().elo,
+        ts:Date.now()
+      }),{qos:0});
+    }
+    setOnlineStatus("Ожидаем подключения соперника…","ok");
+  });
+  ONLINE.peer.on("connection",function(conn){
+    if(ONLINE.conn&&ONLINE.conn.open){conn.close();return}
+    // matched — leave queue
+    var wasSearching=ONLINE.searching;
+    stopMatchmaking();
+    ONLINE.searching=false;
+    _matchLock=false;
+    setupConn(conn);
+    $("onlineMsg").textContent="Соперник подключён (автоподбор).";
+  });
+  ONLINE.peer.on("error",function(err){
+    _matchLock=false;
+    if(err.type==="unavailable-id"){
+      // retry with new code
+      setTimeout(function(){if(ONLINE.searching)becomeMatchHost(theirMsg)},200);
+    }else{
+      setOnlineStatus("Ошибка комнаты: "+(err.type||err),"err");
+    }
+  });
+  // safety timeout: if no one connects in 20s, unlock and keep searching
+  setTimeout(function(){
+    if(ONLINE.searching&&!ONLINE.connected){_matchLock=false}
+  },20000);
+}
+
+function acceptMatchOffer(msg){
+  if(_matchLock||!ONLINE.searching||ONLINE.connected)return;
+  if(!msg.room)return;
+  _matchLock=true;
+  setOnlineStatus("Соперник найден! Подключаемся…","ok");
+  ONLINE.isHost=false;
+  ONLINE.roomId=msg.room;
+  ONLINE.oppElo=+msg.elo||1000;
+  ONLINE.base=+msg.base||ONLINE.base;
+  ONLINE.inc=+msg.inc||ONLINE.inc;
+
+  try{if(ONLINE.peer)ONLINE.peer.destroy()}catch(e){}
+  ONLINE.peer=new Peer({debug:0});
+  ONLINE.peer.on("open",function(){
+    var conn=ONLINE.peer.connect(msg.room,{reliable:true});
+    setupConn(conn);
+  });
+  ONLINE.peer.on("error",function(err){
+    _matchLock=false;
+    setOnlineStatus("Не удалось подключиться к сопернику: "+(err.type||err),"err");
+  });
+  // once connected, stopMatchmaking is called from setupConn open / showOnlinePlay path
+  // also stop when connection opens
+  var origSetup=setupConn;
+  // monkey-patch once: stop search on successful open
+  var done=false;
+  var check=setInterval(function(){
+    if(ONLINE.connected&&!done){
+      done=true; clearInterval(check);
+      stopMatchmaking();
+      _matchLock=false;
+      $("onlineMsg").textContent="Соперник подключён (автоподбор).";
+    }
+    if(!ONLINE.searching)clearInterval(check);
+  },300);
+  setTimeout(function(){clearInterval(check);if(!ONLINE.connected)_matchLock=false},15000);
+}
+
+function createOnlineRoomFixed(){
+  pickTimeControl();
+  cleanupPeer();
+  ONLINE.isHost=true;
+  var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var code="";
+  for(var i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  ONLINE.roomId=code;
+  setOnlineStatus("Создание комнаты…","");
+  ONLINE.peer=new Peer(code,{debug:0});
+  ONLINE.peer.on("open",function(id){
+    $("onlineTitle").textContent="Комната "+id;
+    setOnlineStatus("Комната готова. Код: "+id,"ok");
+    var codeEl=document.getElementById("roomCodeDisplay");
+    if(!codeEl){
+      codeEl=document.createElement("div");
+      codeEl.className="code-box";
+      codeEl.id="roomCodeDisplay";
+      $("onlineLobby").insertBefore(codeEl,$("onlineLobby").firstChild);
+    }
+    codeEl.textContent=id;
+    $("onlineMsg").textContent="Передайте код другу: "+id+". Контроль: "+Math.floor(ONLINE.base/60)+"+"+ONLINE.inc;
+  });
+  ONLINE.peer.on("connection",function(conn){
+    if(ONLINE.conn&&ONLINE.conn.open){conn.close();return}
+    setupConn(conn);
+  });
+  ONLINE.peer.on("error",function(err){
+    if(err.type==="unavailable-id"){
+      setOnlineStatus("Код занят, пробуем другой…","");
+      setTimeout(createOnlineRoomFixed,300);
+    }else setOnlineStatus("Ошибка: "+(err.type||err),"err");
+  });
+}
+
+function joinOnlineRoomFixed(code){
+  code=(code||"").trim().toUpperCase();
+  if(code.length<4){setOnlineStatus("Код слишком короткий","err");return}
+  pickTimeControl();
+  cleanupPeer();
+  ONLINE.isHost=false;
+  ONLINE.roomId=code;
+  setOnlineStatus("Подключение к "+code+"…","");
+  ONLINE.peer=new Peer({debug:0});
+  ONLINE.peer.on("open",function(){
+    var conn=ONLINE.peer.connect(code,{reliable:true});
+    setupConn(conn);
+  });
+  ONLINE.peer.on("error",function(err){
+    setOnlineStatus("Не удалось подключиться: "+(err.type||err),"err");
+  });
+}
+
+function showOnlinePlay(){
+  stopMatchmaking();
+  $("onlineLobby").hidden=true;
+  $("onlinePlay").hidden=false;
+  $("onlineTitle").textContent="Партия · "+(ONLINE.roomId||"онлайн");
+  onlineSyncUI();
+}
+
+function onlineInit(){
+  cleanupPeer();
+  _matchLock=false;
+  ONLINE.st=null; ONLINE.hist=[]; ONLINE.over=false; ONLINE.result="";
+  ONLINE.eloApplied=false; ONLINE.connected=false;
+  $("onlineLobby").hidden=false;
+  $("onlinePlay").hidden=true;
+  $("onlineTitle").textContent="Онлайн";
+  $("onlineMsg").textContent="Найдите соперника, создайте комнату или войдите по коду.";
+  $("onlineMsg").className="msg";
+  setOnlineStatus("","");
+  var codeEl=document.getElementById("roomCodeDisplay");
+  if(codeEl)codeEl.remove();
+  $("chatBox").innerHTML="";
+  $("findMatchBtn").hidden=false;
+  $("cancelSearchBtn").hidden=true;
+  $("searchPanel").hidden=true;
+  $("createRoomBtn").disabled=false;
+  $("joinRoomBtn").disabled=false;
+  $("joinCodeInput").disabled=false;
+  var oe=onlineElo();
+  $("m-online").textContent="Elo "+oe.elo+" · "+oe.games+" парт.";
+  labels("","","Выберите комнату","w","bot");
+  V={st:startState(),sel:null,last:null,hint:-1,flip:false,mark:-1,markCls:"",locked:false,click:function(){}};
+  render();
+}
+
+$("findMatchBtn").addEventListener("click",function(){startMatchmaking()});
+$("cancelSearchBtn").addEventListener("click",function(){
+  stopMatchmaking();
+  setOnlineStatus("Поиск отменён","");
+  $("onlineMsg").textContent="Поиск отменён. Можно начать снова или создать комнату.";
+});
+$("createRoomBtn").addEventListener("click",function(){createOnlineRoomFixed()});
+$("joinRoomBtn").addEventListener("click",function(){joinOnlineRoomFixed($("joinCodeInput").value)});
+$("joinCodeInput").addEventListener("keydown",function(e){if(e.key==="Enter")joinOnlineRoomFixed($("joinCodeInput").value)});
+$("onlineResignBtn").addEventListener("click",function(){
+  if(ONLINE.over||(!ONLINE.connected&&!ONLINE.vsBot))return;
+  if(!confirm("Сдаться?"))return;
+  ONLINE.botThink++;
+  ONLINE.over=true; stopClock();
+  ONLINE.result=(ONLINE.color==="w"?"Белые":"Чёрные")+" сдались. Победили "+(ONLINE.color==="w"?"чёрные":"белые")+".";
+  applyOnlineElo(ONLINE.color==="w"?"b":"w");
+  if(!ONLINE.vsBot)sendPeer({t:"resign",color:ONLINE.color});
+  onlineSyncUI();
+});
+$("onlineDrawBtn").addEventListener("click",function(){
+  if(ONLINE.over||(!ONLINE.connected&&!ONLINE.vsBot))return;
+  if(ONLINE.vsBot){
+    // Shadow opponent: accept draws only after some moves, sometimes decline
+    chatAdd("Система","Вы предложили ничью.");
+    setTimeout(function(){
+      if(ONLINE.over)return;
+      if(ONLINE.hist.length>=20&&Math.random()<0.55){
+        ONLINE.over=true; stopClock();
+        ONLINE.result="Ничья по соглашению.";
+        applyOnlineElo(null);
+        chatAdd(oppDisplayName(),"Принимаю ничью.");
+        onlineSyncUI();
+      }else{
+        chatAdd(oppDisplayName(),ONLINE.hist.length<16?"Рано для ничьей.":"Нет, продолжаем.");
+      }
+    },500+Math.random()*800);
+    return;
+  }
+  sendPeer({t:"draw-offer"});
+  chatAdd("Система","Вы предложили ничью.");
+});
+$("onlineCopyCodeBtn").addEventListener("click",function(){
+  if(!ONLINE.roomId||ONLINE.roomId==="live"){
+    chatAdd("Система","Это партия из автоподбора — кода комнаты нет.");
+    return;
+  }
+  navigator.clipboard.writeText(ONLINE.roomId).then(function(){
+    chatAdd("Система","Код скопирован: "+ONLINE.roomId);
+  }).catch(function(){prompt("Скопируйте код:",ONLINE.roomId)});
+});
+$("onlineLeaveBtn").addEventListener("click",function(){
+  cleanupPeer();
+  onlineInit();
+});
+$("chatSendBtn").addEventListener("click",function(){
+  var inp=$("chatInput"); var txt=(inp.value||"").trim();
+  if(!txt||(!ONLINE.connected&&!ONLINE.vsBot))return;
+  chatAdd("Вы",txt);
+  inp.value="";
+  if(ONLINE.vsBot){
+    setTimeout(function(){
+      if(ONLINE.over)return;
+      var replies=["ок","👍","интересный ход","продолжим","гг","удачной партии","хм","видел"];
+      if(Math.random()<0.55)chatAdd(oppDisplayName(),replies[Math.floor(Math.random()*replies.length)]);
+    },400+Math.random()*1200);
+  }else{
+    sendPeer({t:"chat",txt:txt});
+  }
+});
+$("chatInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter")$("chatSendBtn").click();
+});
+
+/* ---------- navigation ---------- */
+function stopAll(){thinkToken++;$("promo").hidden=true;cleanupPeer()}
+function renderBotList(){
+  var box=$("botList");if(!box)return;box.innerHTML="";
+  BOTS.forEach(function(bot){
+    var b=document.createElement("button");
+    b.innerHTML="<strong>"+bot.icon+" "+bot.name+"</strong><span>"+(bot.tag?bot.tag+" · ":"")+"Elo "+bot.elo+"</span>";
+    if(store.botId===bot.id)b.className="cur";
+    b.addEventListener("click",function(){
+      store.botId=bot.id;
+      newGame("bots",{botId:bot.id});
+      $("botSelect").hidden=true;
+      $("botChat").hidden=false;
+      $("botChatName").textContent=bot.name+" · Elo "+bot.elo;
+      $("botMsg").textContent=botSay(bot,"start");
+      $("gmode").textContent="Бот · "+bot.name+" (Elo "+bot.elo+")";
+      syncKeepFlip();
+    });
+    box.appendChild(b);
+  });
+}
+function show(mode){
+  stopAll();
+  var isMenu=!mode;
+  $("menu").hidden=!isMenu;$("play").hidden=isMenu;
+  document.body.classList.toggle("play-mode", !isMenu);
+  if(typeof updateFsButton==="function") updateFsButton();
+  if(isMenu){
+    $("sub").textContent="Выберите режим";
+    var done=Object.keys(store.mate.results).length;
+    $("m-mate").textContent=done?"Решено "+done+"/"+PUZZLES.length:"";
+    var sc=lsGet(savedKey("computer"));$("m-comp").textContent=sc&&sc.moves&&sc.moves.length&&!sc.result?"Продолжить · "+Math.ceil(sc.moves.length/2)+" ход.":"Новая игра";
+    var st2=lsGet(savedKey("two-players"));$("m-two").textContent=st2&&st2.moves&&st2.moves.length&&!st2.result?"Продолжить · "+Math.ceil(st2.moves.length/2)+" ход.":"Новая игра";
+    $("m-open").textContent=OPENINGS.length+" дебютов · "+OPENINGS.filter(function(o){return o.gambit}).length+" гамбитов";
+    if($("m-bots"))$("m-bots").textContent=BOTS.length+" ботов · Elo "+store.elo;
+    var oe=onlineElo();
+    if($("m-online"))$("m-online").textContent="Elo "+oe.elo+" · "+oe.games+" парт.";
+    refreshEloUI();
+    return;
+  }
+  var isMate=mode==="mate-1";
+  var isOpen=mode==="openings";
+  var isBots=mode==="bots";
+  var isOnline=mode==="online";
+  $("mateUI").hidden=!isMate;
+  $("openUI").hidden=!isOpen;
+  $("onlineUI").hidden=!isOnline;
+  $("gameUI").hidden=isMate||isOpen||isOnline;
+  if(isMate){
+    $("sub").textContent="Мат в 1";
+    var first=0;for(var k=0;k<PUZZLES.length;k++){if(store.mate.results[k]===undefined){first=k;break}}
+    mateLoad(first);
+  }else if(isOpen){
+    $("sub").textContent="Тренер дебютов";
+    openInit();
+  }else if(isOnline){
+    $("sub").textContent="Онлайн · рейтинг Elo · часы";
+    onlineInit();
+  }else{
+    $("sub").textContent=isBots?"Игра с ботами":(mode==="computer"?"Против компьютера":"Вдвоём");
+    $("gmode").textContent=isBots?"Выбор бота":(mode==="computer"?"Против компьютера":"Два игрока");
+    if($("botChat"))$("botChat").hidden=!isBots;
+    if($("botSelect"))$("botSelect").hidden=!isBots;
+    $("cfgSideWrap").hidden=!(mode==="computer"||isBots);
+    $("cfgLevelWrap").hidden=mode!=="computer";
+    V.manualFlip=false;
+    if(isBots){
+      renderBotList();
+      $("botSelect").hidden=false;
+      $("botChat").hidden=true;
+      // start with selected or first bot ready, but wait for pick
+      var svB=lsGet(savedKey("bots"));
+      if(svB&&svB.moves&&svB.moves.length&&!svB.result){
+        store.botId=svB.botId||store.botId||"laura";
+        var bot=getBot(store.botId);
+        newGame("bots",{moves:svB.moves,human:svB.human,level:svB.level,botId:bot.id,resigned:svB.resigned,result:svB.result});
+        $("botSelect").hidden=true;
+        $("botChat").hidden=false;
+        $("botChatName").textContent=bot.name+" · Elo "+bot.elo;
+        $("botMsg").textContent=botSay(bot,"start");
+        $("gmode").textContent="Бот · "+bot.name+" (Elo "+bot.elo+")";
+      }else if(store.botId){
+        var bot=getBot(store.botId);
+        newGame("bots",{botId:bot.id});
+        $("botSelect").hidden=true;
+        $("botChat").hidden=false;
+        $("botChatName").textContent=bot.name+" · Elo "+bot.elo;
+        $("botMsg").textContent=botSay(bot,"start");
+        $("gmode").textContent="Бот · "+bot.name+" (Elo "+bot.elo+")";
+      }else{
+        // placeholder board
+        G={mode:"bots",human:"w",level:1,bot:null,hist:[],st:startState(),keys:[key(startState())],over:false,result:"",resigned:false,pending:null,eloApplied:false};
+        V={st:G.st,sel:null,last:null,hint:-1,flip:false,mark:-1,markCls:"",locked:false,click:function(){}};
+        labels("","","Выберите бота слева","w","bot");
+        render();
+      }
+    }else{
+      var playMode=mode;
+      var sv=lsGet(savedKey(playMode));
+      if(sv&&sv.moves&&sv.moves.length)newGame(playMode,{moves:sv.moves,human:sv.human,level:sv.level||1,resigned:sv.resigned,result:sv.result});
+      else newGame(playMode);
+      V.flip=(playMode==="computer")&&G.human==="b"&&G.hist.length===0?true:V.flip;
+      if(playMode==="computer"&&sv&&sv.moves&&sv.moves.length)V.flip=G.human==="b";
+    }
+    syncKeepFlip();
+  }
+}
+function route(){
+  var h=location.hash.slice(1);
+  show(h==="mate-1"||h==="computer"||h==="two-players"||h==="bots"||h==="openings"||h==="online"?h:"");
+}
+Array.prototype.forEach.call(document.querySelectorAll(".card"),function(c){
+  c.addEventListener("click",function(){location.hash=c.dataset.mode});
+});
+/* ---------- Fullscreen API helpers ---------- */
+function fsEnabled(){
+  var el = document.documentElement;
+  // iOS Safari: Fullscreen API for arbitrary elements is limited/unavailable
+  var can = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.msFullscreenEnabled);
+  var hasFn = !!(el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen);
+  return can || hasFn;
+}
+function fsElement(){
+  return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+}
+function requestFS(el){
+  el = el || document.documentElement;
+  var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if(!fn) return Promise.reject(new Error("Fullscreen API not supported"));
+  try{
+    var r = fn.call(el);
+    return r && typeof r.then === "function" ? r : Promise.resolve();
+  }catch(e){
+    return Promise.reject(e);
+  }
+}
+function exitFS(){
+  var fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+  if(!fn || !fsElement()) return Promise.resolve();
+  try{
+    var r = fn.call(document);
+    return r && typeof r.then === "function" ? r : Promise.resolve();
+  }catch(e){
+    return Promise.reject(e);
+  }
+}
+function updateFsButton(){
+  var btn = $("fsBtn");
+  if(!btn) return;
+  if(!fsEnabled()){
+    btn.hidden = true;
+    return;
+  }
+  btn.hidden = false;
+  btn.textContent = fsElement() ? "⛶ Свернуть" : "⛶ На весь экран";
+  btn.title = fsElement() ? "Выйти из полноэкранного режима" : "На весь экран";
+}
+
+$("backBtn").addEventListener("click",function(){
+  exitFS().catch(function(){}).then(function(){
+    if(location.hash){location.hash=""; if(!location.hash)route()}else route();
+  });
+});
+$("fsBtn").addEventListener("click",function(){
+  if(!fsEnabled()) return;
+  if(fsElement()){
+    exitFS().catch(function(err){ console.warn("exitFullscreen:", err); });
+  }else{
+    // Prefer the play section for a cleaner fullscreen chess view
+    var target = $("play") || document.documentElement;
+    requestFS(target).catch(function(err){
+      // Fallback to whole document
+      requestFS(document.documentElement).catch(function(e){
+        console.warn("requestFullscreen failed:", e || err);
+      });
+    });
+  }
+});
+document.addEventListener("fullscreenchange", updateFsButton);
+document.addEventListener("webkitfullscreenchange", updateFsButton);
+document.addEventListener("fullscreenerror", function(){
+  console.warn("Fullscreen request was denied or failed");
+  updateFsButton();
+});
+// Initial state
+updateFsButton();
+
+window.addEventListener("hashchange",route);
+route();
+})();
+</script>
+
+</body></html>
